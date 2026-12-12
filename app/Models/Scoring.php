@@ -60,7 +60,7 @@ class Scoring extends Model
 
     protected static ?bool $magangColumnExists = null;
 
-    protected static function magangColumnExists(): bool
+    public static function magangColumnExists(): bool
     {
         if (static::$magangColumnExists === null) {
             try {
