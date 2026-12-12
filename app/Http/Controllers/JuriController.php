@@ -112,7 +112,9 @@ class JuriController extends Controller
             return false;
         })->values();
 
-        $myScores = Scoring::where('juri_id', $juriId)
+        // ★ JURI MAGANG: withMagang() agar juri magang tetap melihat nilai miliknya sendiri.
+        //   Untuk juri resmi tidak mengubah apa pun (barisnya bukan magang).
+        $myScores = Scoring::withMagang()->where('juri_id', $juriId)
             ->whereIn('ikan_id', $approvedIkanIds)
             ->with('ikan', 'ikan.peserta')
             ->orderByDesc('created_at')
@@ -128,7 +130,7 @@ class JuriController extends Controller
             return $s;
         });
 
-        $myScoredTankIds = Scoring::where('juri_id', $juriId)
+        $myScoredTankIds = Scoring::withMagang()->where('juri_id', $juriId)
             ->whereIn('ikan_id', $approvedIkanIds)
             ->pluck('ikan_id')
             ->toArray();
@@ -271,7 +273,8 @@ class JuriController extends Controller
             }
         }
 
-        $myExisting = Scoring::where('ikan_id', $ikanId)
+        // ★ JURI MAGANG: cek duplikat pakai withMagang() agar nilai magang sendiri terdeteksi.
+        $myExisting = Scoring::withMagang()->where('ikan_id', $ikanId)
             ->where('juri_id', auth()->id())
             ->first();
 
@@ -291,7 +294,11 @@ class JuriController extends Controller
             'nilai_detail' => $allScores,
             'total_nilai'  => $totalNilai,
             'total_point'  => $totalPoint,
-            'status'       => 'submitted'
+            'status'       => 'submitted',
+            // ★ JURI MAGANG (Opsi A): baris nilai dari juri magang ditandai is_magang = true.
+            //   Global scope di model Scoring membuat baris ini otomatis dikecualikan
+            //   dari seluruh agregasi resmi (admin, grand juri, ranking, export, sheets).
+            'is_magang'    => auth()->user()->isJuriMagang(),
         ];
 
         // ★ SIMPAN DEFECT DATA JIKA ADA
@@ -355,7 +362,8 @@ class JuriController extends Controller
             return response()->json(['success' => false, 'message' => 'Data tidak lengkap.'], 422);
         }
 
-        $scoring = Scoring::where('id', $scoringId)
+        // ★ JURI MAGANG: withMagang() agar juri magang bisa merevisi nilai miliknya sendiri.
+        $scoring = Scoring::withMagang()->where('id', $scoringId)
             ->where('juri_id', auth()->id())
             ->with('ikan')
             ->first();
@@ -464,7 +472,8 @@ class JuriController extends Controller
             return response()->json(['success' => false, 'message' => 'Scoring ID wajib dikirim.'], 422);
         }
 
-        $scoring = Scoring::where('id', $scoringId)
+        // ★ JURI MAGANG: withMagang() agar juri magang bisa mengirim nilai miliknya sendiri.
+        $scoring = Scoring::withMagang()->where('id', $scoringId)
             ->where('juri_id', auth()->id())
             ->first();
 

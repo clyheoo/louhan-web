@@ -604,6 +604,40 @@ class GrandJuriController extends Controller
                 ];
             })->values()->toArray();
 
+            /* ★ JURI MAGANG (tampilan saja): nilai magang ditampilkan DI AKHIR daftar
+               dengan label "(MAGANG)" agar Grand Juri bisa mengevaluasi magang,
+               tetapi TIDAK ikut menghitung rata-rata / jumlah juri karena
+               perhitungan resmi memakai $scorings (baris resmi) di atas. */
+            $magangScorings = Scoring::withMagang()
+                ->where('ikan_id', $ikan->id)
+                ->where('is_magang', true)
+                ->orderBy('created_at')
+                ->get();
+
+            foreach ($magangScorings as $m) {
+                $defectRawMagang = [
+                    'raw_head_penalty'    => $m->raw_head_penalty ?: ['0'],
+                    'raw_face_penalty'    => $m->raw_face_penalty ?: ['0'],
+                    'raw_body_penalty'    => $m->raw_body_penalty ?: ['0'],
+                    'raw_finnage_penalty' => $m->raw_finnage_penalty ?: ['0'],
+                ];
+
+                $allScoringsData[] = [
+                    'juri_name'          => ($m->juri ? $m->juri->name : '—') . ' (MAGANG)',
+                    'is_magang'          => true,
+                    'is_grand'           => false,
+                    'edited_by_grand'    => false,
+                    'grand_juri_name'    => null,
+                    'nilai_detail'       => $m->nilai_detail,
+                    'total_nilai'        => $m->total_nilai ?? 0,
+                    'raw_head_penalty'   => $defectRawMagang['raw_head_penalty'],
+                    'raw_face_penalty'   => $defectRawMagang['raw_face_penalty'],
+                    'raw_body_penalty'   => $defectRawMagang['raw_body_penalty'],
+                    'raw_finnage_penalty'=> $defectRawMagang['raw_finnage_penalty'],
+                    'defect_eval'        => PointCalculator::evaluateDefects($defectRawMagang),
+                ];
+            }
+
             $pointConfig = ScoringPointConfig::where('kategori', $ikan->kategori)->first();
 
             // ★ Hitung total dari SEMUA scoring

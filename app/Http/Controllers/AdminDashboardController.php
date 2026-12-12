@@ -582,6 +582,18 @@ class AdminDashboardController extends Controller
                     // Ikan yang belum dapat nomor tank.
                     $query->whereNull('nomor_tank');
                     break;
+
+                case 'magang':
+                    // ★ JURI MAGANG: ikan yang punya minimal satu input nilai dari juri magang.
+                    //   withMagang() wajib, karena global scope mengeluarkan baris magang dari
+                    //   relasi scorings default — whereHas('scorings') tidak akan pernah cocok.
+                    $magangIkanIds = \App\Models\Scoring::withMagang()
+                        ->where('is_magang', true)
+                        ->pluck('ikan_id')
+                        ->unique()
+                        ->values();
+                    $query->whereIn('id', $magangIkanIds);
+                    break;
             }
         }
 
@@ -625,6 +637,26 @@ class AdminDashboardController extends Controller
                     'is_grand'  => true,
                     'is_editor' => true,
                 ];
+            }
+
+            /* ★ JURI MAGANG (kolom Dinilai Oleh): baris magang tidak ada di $scorings
+               karena global scope, jadi diambil terpisah lewat withMagang().
+               Ini hanya menambah daftar nama untuk tampilan — TIDAK menyentuh
+               total_nilai_semua / jumlah_juri / point yang dihitung di atas. */
+            $magangRows = \App\Models\Scoring::withMagang()
+                ->where('ikan_id', $ikan->id)
+                ->where('is_magang', true)
+                ->orderBy('created_at')
+                ->get();
+
+            foreach ($magangRows as $m) {
+                if ($m->juri) {
+                    $juriList[] = [
+                        'name'      => $m->juri->name,
+                        'is_grand'  => false,
+                        'is_magang' => true,
+                    ];
+                }
             }
 
             if ($latestScoring) {
@@ -710,6 +742,39 @@ class AdminDashboardController extends Controller
                     'defect_eval'       => $defectEval,
                 ];
             })->values()->toArray();
+
+            /* ★ JURI MAGANG (tampilan saja): baris nilai magang ditampilkan DI AKHIR
+               daftar dengan label "(MAGANG)". Perhitungan resmi di atas memakai
+               $scorings (baris resmi), jadi rata-rata/jumlah juri tidak berubah. */
+            $magangScoringsAdmin = \App\Models\Scoring::withMagang()
+                ->where('ikan_id', $ikan->id)
+                ->where('is_magang', true)
+                ->orderBy('created_at')
+                ->get();
+
+            foreach ($magangScoringsAdmin as $m) {
+                $defectInputMagang = [
+                    'raw_head_penalty'    => $m->raw_head_penalty ?? ['0'],
+                    'raw_face_penalty'    => $m->raw_face_penalty ?? ['0'],
+                    'raw_body_penalty'    => $m->raw_body_penalty ?? ['0'],
+                    'raw_finnage_penalty' => $m->raw_finnage_penalty ?? ['0'],
+                ];
+
+                $allScoringsData[] = [
+                    'juri_name'          => ($m->juri ? $m->juri->name : '—') . ' (MAGANG)',
+                    'is_magang'          => true,
+                    'is_grand'           => false,
+                    'edited_by_grand'    => false,
+                    'grand_juri_name'    => null,
+                    'nilai_detail'       => $m->nilai_detail,
+                    'total_nilai'        => $m->total_nilai ?? 0,
+                    'raw_head_penalty'   => $defectInputMagang['raw_head_penalty'],
+                    'raw_face_penalty'   => $defectInputMagang['raw_face_penalty'],
+                    'raw_body_penalty'   => $defectInputMagang['raw_body_penalty'],
+                    'raw_finnage_penalty'=> $defectInputMagang['raw_finnage_penalty'],
+                    'defect_eval'        => \App\Helpers\PointCalculator::evaluateDefects($defectInputMagang),
+                ];
+            }
 
             $detailListPerJuri = $scorings->map(function ($s) {
                 return [
@@ -856,7 +921,7 @@ class AdminDashboardController extends Controller
             'name'     => 'required|string|max:255',
             'email'    => 'required|email|unique:users,email',
             'password' => 'required|string|min:8',
-            'role'     => 'required|in:admin,juri,grand_juri,user',
+            'role'     => 'required|in:admin,juri,grand_juri,juri_magang,user',
         ]);
 
         $userId = \DB::table('users')->insertGetId([
@@ -887,7 +952,7 @@ class AdminDashboardController extends Controller
 
     public function changeRole(Request $request)
     {
-        $request->validate(['user_id' => 'required|exists:users,id', 'new_role' => 'required|in:admin,juri,grand_juri,user']);
+        $request->validate(['user_id' => 'required|exists:users,id', 'new_role' => 'required|in:admin,juri,grand_juri,juri_magang,user']);
         $user = User::find($request->user_id);
         if ($user->id === auth()->id()) return response()->json(['success' => false, 'message' => 'Tidak bisa mengubah role sendiri.'], 403);
         $user->update(['role' => $request->new_role]);
@@ -906,17 +971,18 @@ class AdminDashboardController extends Controller
         $name = $user->name;
 
         // 1. Hapus data scoring jika user pernah menjadi Juri
-        \App\Models\Scoring::where('juri_id', $user->id)->delete();
+        // ★ withMagang() agar nilai magang milik user ini ikut terhapus juga.
+        \App\Models\Scoring::withMagang()->where('juri_id', $user->id)->delete();
 
         // 2. Hapus data scoring jika user pernah menjadi Grand Juri
-        \App\Models\Scoring::where('grand_juri_id', $user->id)->delete();
+        \App\Models\Scoring::withMagang()->where('grand_juri_id', $user->id)->delete();
 
         // 3. Hapus data peserta & ikan jika user adalah peserta biasa
         $peserta = \App\Models\Peserta::where('user_id', $user->id)->first();
         if ($peserta) {
             $ikanIds = \App\Models\Ikan::where('peserta_id', $peserta->id)->pluck('id');
             if ($ikanIds->isNotEmpty()) {
-                \App\Models\Scoring::whereIn('ikan_id', $ikanIds)->delete();
+                \App\Models\Scoring::withMagang()->whereIn('ikan_id', $ikanIds)->delete();
                 \App\Models\Ikan::whereIn('id', $ikanIds)->delete();
             }
             $peserta->delete();
@@ -1087,7 +1153,8 @@ class AdminDashboardController extends Controller
         $ikan = Ikan::find($request->ikan_id);
 
         // Hapus semua nilai scoring terkait ikan ini
-        Scoring::where('ikan_id', $ikan->id)->delete();
+        // ★ withMagang() agar nilai magang pada ikan ini ikut terhapus.
+        Scoring::withMagang()->where('ikan_id', $ikan->id)->delete();
 
         // Hapus data ikan
         $ikan->delete();
@@ -1129,7 +1196,7 @@ class AdminDashboardController extends Controller
 
         // ★ Bungkus dalam transaction agar atomic & sedikit lebih cepat
         \DB::transaction(function () use ($ikanIds) {
-            Scoring::whereIn('ikan_id', $ikanIds)->delete();
+            Scoring::withMagang()->whereIn('ikan_id', $ikanIds)->delete();
             \App\Models\IkanBonusPoint::whereIn('ikan_id', $ikanIds)->delete();
             Ikan::whereIn('id', $ikanIds)->delete();
         });
@@ -1193,14 +1260,16 @@ class AdminDashboardController extends Controller
             $deletedUsers = 0;
 
             if ($ikanIds->isNotEmpty()) {
-                $deletedScorings += Scoring::whereIn('ikan_id', $ikanIds)->delete();
+                // ★ withMagang() — reset juga nilai magang.
+                $deletedScorings += Scoring::withMagang()->whereIn('ikan_id', $ikanIds)->delete();
                 $deletedBonus += \App\Models\IkanBonusPoint::whereIn('ikan_id', $ikanIds)->delete();
                 $deletedNominasi += Nominasi::whereIn('ikan_id', $ikanIds)->delete();
             }
 
             if ($mode === 'users_only' || $mode === 'all') {
                 if ($userIds->isNotEmpty()) {
-                    $deletedScorings += Scoring::whereIn('juri_id', $userIds)
+                    // ★ withMagang() — hapus juga baris nilai magang milik user yang direset.
+                    $deletedScorings += Scoring::withMagang()->whereIn('juri_id', $userIds)
                         ->orWhereIn('grand_juri_id', $userIds)
                         ->delete();
 
@@ -4286,7 +4355,8 @@ public function getIkanFotos($id)
                 ]);
 
                 // Kelas scoring hanya untuk ikan ini saja.
-                Scoring::where('ikan_id', $ikan->id)->update([
+                // ★ withMagang() — nilai magang pada ikan ini ikut dipindah kelasnya.
+                Scoring::withMagang()->where('ikan_id', $ikan->id)->update([
                     'kelas' => $kelas,
                 ]);
             });
@@ -4344,7 +4414,9 @@ public function getIkanFotos($id)
        ═══════════════════════════════════════════ */
     public function getJuriAssignments()
     {
-        $juris = User::where('role', 'juri')->orderBy('name')->get(['id', 'name', 'email']);
+        // ★ JURI MAGANG: ikut muncul di KELOLA JURI agar admin bisa menugaskan
+        //   kategori/kelas untuk magang (magang pakai gating penugasan yang sama).
+        $juris = User::whereIn('role', ['juri', 'juri_magang'])->orderBy('name')->get(['id', 'name', 'email', 'role']);
 
         $assignments = \App\Models\JuriAssignment::all()->groupBy('juri_id');
 
@@ -4354,6 +4426,7 @@ public function getIkanFotos($id)
                 'id'          => $j->id,
                 'name'        => $j->name,
                 'email'       => $j->email,
+                'role'        => $j->role, // ★ 'juri' | 'juri_magang'
                 'assignments' => $rows->map(fn ($r) => [
                     'kategori' => $r->kategori,
                     'kelas'    => $r->kelas, // null = seluruh kelas / kategori tanpa kelas
@@ -4374,8 +4447,9 @@ public function getIkanFotos($id)
         ]);
 
         $juri = User::find($request->json('juri_id'));
-        if (!$juri || $juri->role !== 'juri') {
-            return response()->json(['success' => false, 'message' => 'User yang dipilih bukan Juri.'], 422);
+        // ★ JURI MAGANG: magang juga boleh ditugaskan kategori/kelas (pelatihan).
+        if (!$juri || !in_array($juri->role, ['juri', 'juri_magang'])) {
+            return response()->json(['success' => false, 'message' => 'User yang dipilih bukan Juri/Juri Magang.'], 422);
         }
 
         $noKelas = \App\Helpers\Taxonomy::noKelasNames();
@@ -4694,7 +4768,7 @@ public function getIkanFotos($id)
 
         \DB::transaction(function () use ($cls, $old, $new) {
             Ikan::where('kelas', $old)->update(['kelas' => $new]);
-            Scoring::where('kelas', $old)->update(['kelas' => $new]);
+            Scoring::withMagang()->where('kelas', $old)->update(['kelas' => $new]); // ★ withMagang — baris magang ikut di-rename
             \App\Models\JuriAssignment::where('kelas', $old)->update(['kelas' => $new]);
             $cls->update(['name' => $new]);
             $this->renameClassInTankRanges($old, $new);

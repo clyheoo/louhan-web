@@ -342,6 +342,8 @@
     .role-juri{ background:rgba(16,185,129,.15); color:#6EE7B7; border:1px solid rgba(16,185,129,.3); }
     .role-grand{ background:rgba(168,85,247,.15); color:#D8B4FE; border:1px solid rgba(168,85,247,.3); }
     .role-user{ background:var(--glass-3); color:var(--text-mid); border:1px solid var(--bd-2); }
+    /* ★ JURI MAGANG — badge amber */
+    .role-magang{ background:rgba(245,158,11,.15); color:#FCD34D; border:1px solid rgba(245,158,11,.35); }
     .s-dinilai{ background:rgba(16,185,129,.15); color:#6EE7B7; border:1px solid rgba(16,185,129,.3); }
     .s-grand{ background:rgba(168,85,247,.15); color:#D8B4FE; border:1px solid rgba(168,85,247,.3); }
     .s-belum{ background:rgba(245,158,11,.15); color:var(--gold-300); border:1px solid var(--bd-gold); }
@@ -1227,6 +1229,7 @@
                                 <option value="grand">Grand Juri Edit</option>
                                 <option value="belum">Belum Dinilai</option>
                                 <option value="no_tank">Belum Dapat Nomor Tank</option>
+                                <option value="magang">Nilai Juri Magang</option>
                             </select>
                         </div>
                         <div class="table-wrap">
@@ -2237,6 +2240,7 @@
                     <select name="role" id="createRole" class="form-control" required>
                         <option value="">— Pilih Role —</option>
                         <option value="juri">Juri</option>
+                        <option value="juri_magang">Juri Magang</option>
                         <option value="grand_juri">Grand Juri</option>
                         <option value="admin">Admin</option>
                         <option value="user">User Biasa</option>

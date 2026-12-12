@@ -935,7 +935,8 @@
                     <div class="avatar">{{ strtoupper(mb_substr(trim(Auth::user()->name), 0, 1)) }}</div>
                     <div class="info">
                         <b>{{ Auth::user()->name }}</b>
-                        <span>Juri Aktif</span>
+                        {{-- ★ JURI MAGANG — label identitas sesuai role --}}
+                        <span>{{ Auth::user()->role === 'juri_magang' ? 'Juri Magang' : 'Juri Aktif' }}</span>
                     </div>
                 </div>
 
@@ -975,7 +976,8 @@
                         <div class="avatar">{{ strtoupper(mb_substr(trim(Auth::user()->name), 0, 1)) }}</div>
                         <div class="user-info">
                             <h4>{{ Auth::user()->name }}</h4>
-                            <span>Juri Aktif</span>
+                            {{-- ★ JURI MAGANG — label identitas sesuai role --}}
+                            <span>{{ Auth::user()->role === 'juri_magang' ? 'Juri Magang' : 'Juri Aktif' }}</span>
                         </div>
                     </div>
                 </div>

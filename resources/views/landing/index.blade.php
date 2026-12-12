@@ -825,5 +825,8 @@
         }
     })();
     </script>
+
+    {{-- ═══ CHATBOT RAG — widget asisten (read-only) ═══ --}}
+    @include('partials.chatbot-widget')
 </body>
 </html>

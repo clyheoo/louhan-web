@@ -79,6 +79,8 @@ class DashboardController extends Controller
         if ($user->role === 'admin') return view('dashboard.admin', ['user' => $user]);
         if ($user->role === 'grand_juri') return view('dashboard.grand-juri', ['user' => $user]);
         if ($user->role === 'juri') return view('dashboard.juri', ['user' => $user]);
+        // ★ JURI MAGANG — pakai panel juri yang sama (label "Juri Magang" di layout).
+        if ($user->role === 'juri_magang') return view('dashboard.juri', ['user' => $user]);
 
         $user->name = $this->cleanExcelDisplayValue($user->name, '');
 

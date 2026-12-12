@@ -8,10 +8,18 @@ use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\SheetsSyncController;
 use App\Http\Controllers\LandingPageController;
 use App\Http\Controllers\AdminWebsiteController;
+use App\Http\Controllers\ChatbotController;
 
 // LANDING PAGE ROUTE
 Route::get('/', [LandingPageController::class, 'index'])->name('landing.home');
 Route::get('/api/landing/live-stats', [LandingPageController::class, 'getLiveStats']);
+
+/* ═══════════════════════════════════════════
+   CHATBOT RAG (READ-ONLY) — hanya menjawab info lomba.
+   Tidak menyentuh database/nilai/user sama sekali.
+   ═══════════════════════════════════════════ */
+Route::get('/api/chatbot/ping', [ChatbotController::class, 'ping']);
+Route::post('/api/chatbot/ask', [ChatbotController::class, 'ask'])->middleware('throttle:10,1');
 
 require __DIR__.'/auth.php';
 

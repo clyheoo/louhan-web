@@ -1728,6 +1728,9 @@ function renderTable(data){
                     jh+='<div class="g-name"><i class="fas fa-pen-to-square" style="font-size:9px;"></i> '+esc(j.name)+' <span style="font-size:9px;opacity:.7;">(edit)</span></div>';
                 } else if(j.is_grand){
                     jh+='<div class="g-name"><i class="fas fa-crown" style="font-size:9px;"></i> '+esc(j.name)+'</div>';
+                } else if(j.is_magang){
+                    /* ★ JURI MAGANG — ikon dibedakan (topi wisuda), warna TETAP sama dengan juri resmi */
+                    jh+='<div><i class="fas fa-user-graduate" style="font-size:9px;color:var(--primary);margin-right:2px;"></i><span class="j-name">'+esc(j.name)+'</span></div>';
                 } else {
                     jh+='<div><i class="fas fa-user-pen" style="font-size:9px;color:var(--primary);margin-right:2px;"></i><span class="j-name">'+esc(j.name)+'</span></div>';
                 }
@@ -2275,9 +2278,10 @@ function renderDetailView(p){
 /* ═══════════════════════════════════════════════
    KELOLA USER
    ═══════════════════════════════════════════════ */
-var roleColors={admin:'#2563eb',juri:'#16a34a',grand_juri:'#7c3aed',user:'#94a3b8'};
-var roleLabels={admin:'ADMIN',juri:'JURI',grand_juri:'GRAND JURI',user:'USER'};
-var roleBadgeCls={admin:'role-admin',juri:'role-juri',grand_juri:'role-grand',user:'role-user'};
+/* ★ JURI MAGANG — role baru: warna/label/badge amber */
+var roleColors={admin:'#2563eb',juri:'#16a34a',grand_juri:'#7c3aed',juri_magang:'#F59E0B',user:'#94a3b8'};
+var roleLabels={admin:'ADMIN',juri:'JURI',grand_juri:'GRAND JURI',juri_magang:'JURI MAGANG',user:'USER'};
+var roleBadgeCls={admin:'role-admin',juri:'role-juri',grand_juri:'role-grand',juri_magang:'role-magang',user:'role-user'};
 
 function loadUsers(){
     var c=document.getElementById('userList');
@@ -2503,7 +2507,7 @@ function openRoleMenu(e,uid,name,currentRole){
     e.stopPropagation();closeRoleMenu();
     var menu=document.createElement('div');menu.id='roleMenuDropdown';
     menu.style.cssText='position:fixed;z-index:99999;background:#131c2e;border:1px solid var(--bd-3);border-radius:10px;box-shadow:0 12px 34px rgba(0,0,0,.55);padding:6px;min-width:172px;visibility:hidden;';
-    var roles=[{key:'admin',label:'Admin',color:'#2563eb'},{key:'juri',label:'Juri',color:'#16a34a'},{key:'grand_juri',label:'Grand Juri',color:'#7c3aed'},{key:'user',label:'User Biasa',color:'#94a3b8'}];
+    var roles=[{key:'admin',label:'Admin',color:'#2563eb'},{key:'juri',label:'Juri',color:'#16a34a'},{key:'juri_magang',label:'Juri Magang',color:'#F59E0B'},{key:'grand_juri',label:'Grand Juri',color:'#7c3aed'},{key:'user',label:'User Biasa',color:'#94a3b8'}];
     for(var i=0;i<roles.length;i++){
         (function(r){
             var isActive=r.key===currentRole;
@@ -6100,7 +6104,7 @@ function loadJuriAssignments(){
     .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
     .then(function(d){
         var juris=(d&&d.juris)||[];
-        if(!juris.length){ c.innerHTML='<div class="empty-state"><i class="fas fa-user-slash"></i><p>Belum ada user dengan role Juri.</p></div>'; return; }
+        if(!juris.length){ c.innerHTML='<div class="empty-state"><i class="fas fa-user-slash"></i><p>Belum ada user dengan role Juri / Juri Magang.</p></div>'; return; }
         c.innerHTML=juris.map(renderJuriAssignmentCard).join('');
         // Set indikator header "semua kelas" (penuh / strip sebagian) sesuai data tersimpan.
         c.querySelectorAll('.ja-all').forEach(function(allCb){
@@ -6124,6 +6128,10 @@ function renderJuriAssignmentCard(j){
     var badge=count>0
         ? '<span style="font-size:9.5px;font-weight:800;padding:2px 8px;border-radius:20px;background:rgba(16,185,129,.15);color:#6EE7B7;border:1px solid rgba(16,185,129,.3);">'+count+' PENUGASAN</span>'
         : '<span style="font-size:9.5px;font-weight:800;padding:2px 8px;border-radius:20px;background:rgba(239,68,68,.12);color:#FCA5A5;border:1px solid rgba(239,68,68,.3);">BELUM DITUGASKAN</span>';
+    /* ★ JURI MAGANG — chip amber di samping nama */
+    var magangChip=(j.role==='juri_magang')
+        ? '<span style="font-size:9px;font-weight:800;padding:2px 7px;border-radius:20px;background:rgba(245,158,11,.15);color:#FCD34D;border:1px solid rgba(245,158,11,.35);margin-left:6px;">MAGANG</span>'
+        : '';
 
     var rows='';
     var noKelasChips='';
@@ -6152,7 +6160,7 @@ function renderJuriAssignmentCard(j){
 
     return '<div class="detail-juri-accordion" id="ja-card-'+jid+'">'
         +'<div class="detail-juri-toggle" onclick="toggleJaCard('+jid+')">'
-        +'<span class="dj-name"><i class="fas fa-user" style="color:var(--cyan-400);"></i> '+esc(j.name)+' '+badge+'</span>'
+        +'<span class="dj-name"><i class="fas fa-user" style="color:var(--cyan-400);"></i> '+esc(j.name)+' '+badge+magangChip+'</span>'
         +'<i class="fas fa-chevron-down dj-arrow"></i>'
         +'</div>'
         +'<div class="detail-juri-scores" style="padding:14px 16px;">'
