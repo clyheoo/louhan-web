@@ -587,23 +587,37 @@ class AdminDashboardController extends Controller
                     // ★ JURI MAGANG: ikan yang punya minimal satu input nilai dari juri magang.
                     //   withMagang() wajib, karena global scope mengeluarkan baris magang dari
                     //   relasi scorings default — whereHas('scorings') tidak akan pernah cocok.
-                    $magangIkanIds = \App\Models\Scoring::withMagang()
-                        ->where('is_magang', true)
-                        ->pluck('ikan_id')
-                        ->unique()
-                        ->values();
+                    $magangIkanIds = \Schema::hasColumn('scorings', 'is_magang')
+                        ? \App\Models\Scoring::withMagang()
+                            ->where('is_magang', true)
+                            ->pluck('ikan_id')
+                            ->unique()
+                            ->values()
+                        : collect();
                     $query->whereIn('id', $magangIkanIds);
                     break;
             }
         }
 
         $totalJuriAll = \App\Models\User::where('role', 'juri')->count();
+
+        /* ★ [FIX 500] Peta nilai magang per ikan — diambil SEKALI di luar loop.
+           Penyebab error 500 sebelumnya: $magangByIkan dipakai di dalam closure map
+           tapi tidak pernah didefinisikan dan tidak dimasukkan ke use(). */
+        $magangByIkan = collect();
+        if (\Schema::hasColumn('scorings', 'is_magang')) {
+            $magangByIkan = \App\Models\Scoring::withMagang()
+                ->where('is_magang', true)
+                ->get()
+                ->groupBy('ikan_id');
+        }
+
         $data = $query
             ->orderByRaw('CASE WHEN nomor_tank IS NULL THEN 1 ELSE 0 END')
             ->orderBy('nomor_tank')
             ->orderByDesc('created_at')
             ->get()
-            ->map(function ($ikan) use ($totalJuriAll) {
+            ->map(function ($ikan) use ($totalJuriAll, $magangByIkan) {
             $peserta = $ikan->peserta;
             $scorings = $ikan->scorings;
             $latestScoring = $scorings->first();
@@ -643,11 +657,7 @@ class AdminDashboardController extends Controller
                karena global scope, jadi diambil terpisah lewat withMagang().
                Ini hanya menambah daftar nama untuk tampilan — TIDAK menyentuh
                total_nilai_semua / jumlah_juri / point yang dihitung di atas. */
-            $magangRows = \App\Models\Scoring::withMagang()
-                ->where('ikan_id', $ikan->id)
-                ->where('is_magang', true)
-                ->orderBy('created_at')
-                ->get();
+            $magangRows = $magangByIkan->get($ikan->id, collect())->sortBy('created_at')->values();
 
             foreach ($magangRows as $m) {
                 if ($m->juri) {
@@ -719,6 +729,25 @@ class AdminDashboardController extends Controller
 
             $pointConfig = ScoringPointConfig::where('kategori', $ikan->kategori)->first();
 
+            /* ★ [JURI MAGANG] Total nilai & point milik juri magang, dihitung TERPISAH.
+               Tidak mengubah $totalPoint / agregasi resmi di atas. */
+            $magangTotalNilai = 0;
+            $magangTotalPoint = 0;
+            $magangJumlah     = 0;
+            foreach ($magangByIkan->get($ikan->id, collect()) as $m) {
+                $magangJumlah++;
+                $magangTotalNilai += (int) ($m->total_nilai ?? 0);
+                $detailMagang = ($m->nilai_detail && is_array($m->nilai_detail)) ? $m->nilai_detail : [];
+                if (!empty($detailMagang)) {
+                    $magangTotalPoint += (float) \App\Helpers\PointCalculator::hitungPoint($ikan->kategori, $detailMagang, [
+                        'raw_head_penalty'    => $m->raw_head_penalty ?? ['0'],
+                        'raw_face_penalty'    => $m->raw_face_penalty ?? ['0'],
+                        'raw_body_penalty'    => $m->raw_body_penalty ?? ['0'],
+                        'raw_finnage_penalty' => $m->raw_finnage_penalty ?? ['0'],
+                    ]);
+                }
+            }
+
             $allScoringsData = $scorings->map(function ($s) {
                 $defectInput = [
                     'raw_head_penalty'    => $s->raw_head_penalty ?? ['0'],
@@ -746,11 +775,7 @@ class AdminDashboardController extends Controller
             /* ★ JURI MAGANG (tampilan saja): baris nilai magang ditampilkan DI AKHIR
                daftar dengan label "(MAGANG)". Perhitungan resmi di atas memakai
                $scorings (baris resmi), jadi rata-rata/jumlah juri tidak berubah. */
-            $magangScoringsAdmin = \App\Models\Scoring::withMagang()
-                ->where('ikan_id', $ikan->id)
-                ->where('is_magang', true)
-                ->orderBy('created_at')
-                ->get();
+            $magangScoringsAdmin = $magangByIkan->get($ikan->id, collect())->sortBy('created_at')->values();
 
             foreach ($magangScoringsAdmin as $m) {
                 $defectInputMagang = [
@@ -826,6 +851,10 @@ class AdminDashboardController extends Controller
                 'is_locked'             => (bool) ($ikan->is_locked ?? false),
                 'total_juri_all'        => $totalJuriAll,
                 'submitted_juri_count'  => $scorings->count(),
+                'dinilai_magang'        => $magangByIkan->has($ikan->id),
+                'total_nilai_magang'    => $magangTotalNilai,
+                'total_point_magang'    => round($magangTotalPoint, 2),
+                'jumlah_magang'         => $magangJumlah,
             ];
         })->values();
 

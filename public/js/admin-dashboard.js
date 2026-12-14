@@ -1729,8 +1729,8 @@ function renderTable(data){
                 } else if(j.is_grand){
                     jh+='<div class="g-name"><i class="fas fa-crown" style="font-size:9px;"></i> '+esc(j.name)+'</div>';
                 } else if(j.is_magang){
-                    /* ★ JURI MAGANG — ikon dibedakan (topi wisuda), warna TETAP sama dengan juri resmi */
-                    jh+='<div><i class="fas fa-user-graduate" style="font-size:9px;color:var(--primary);margin-right:2px;"></i><span class="j-name">'+esc(j.name)+'</span></div>';
+                    /* ★ [JURI MAGANG] icon topi wisuda + warna khusus magang (sama dgn chip MAGANG Kelola Juri) */
+                    jh+='<div><i class="fas fa-user-graduate" style="font-size:9px;color:#F59E0B;margin-right:2px;"></i><span class="j-name" style="color:#FCD34D;">'+esc(j.name)+'</span></div>';
                 } else {
                     jh+='<div><i class="fas fa-user-pen" style="font-size:9px;color:var(--primary);margin-right:2px;"></i><span class="j-name">'+esc(j.name)+'</span></div>';
                 }
@@ -1766,6 +1766,10 @@ function renderTable(data){
         var tv=p.total_nilai_semua>0
             ?'<div style="font-weight:800;">'+p.total_nilai_semua+'</div><div style="font-size:9px;color:var(--light);font-weight:600;"><i class="fas fa-users" style="font-size:8px;margin-right:2px;"></i>'+p.jumlah_juri+' juri</div>'
             :'<span class="total-val zero">—</span>';
+        /* ★ [JURI MAGANG] nilai milik juri magang — baris kecil di sel yang sama, tanpa kolom baru */
+        if(p.total_nilai_magang>0){
+            tv+='<div style="font-size:9px;font-weight:800;color:#F59E0B;margin-top:3px;"><i class="fas fa-user-graduate" style="font-size:8px;margin-right:2px;"></i>MAGANG: '+p.total_nilai_magang+'</div>';
+        }
 
         /* ★ FIX: POINT — dari rata-rata semua juri */
         var pv='';
@@ -1776,6 +1780,10 @@ function renderTable(data){
             pv='<span style="font-size:13px;font-weight:900;color:#f59e0b;">'+p.total_point+'</span>';
         } else {
             pv='<span style="font-size:11px;color:var(--light);">—</span>';
+        }
+        /* ★ [JURI MAGANG] point milik juri magang — dipisah dengan label, point resmi tidak berubah */
+        if(p.total_point_magang>0){
+            pv+='<div style="font-size:9px;font-weight:800;color:#F59E0B;margin-top:3px;"><i class="fas fa-user-graduate" style="font-size:8px;margin-right:2px;"></i>MAGANG: '+p.total_point_magang+'</div>';
         }
 
         /* ASAL/TEAM */

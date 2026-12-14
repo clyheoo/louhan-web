@@ -164,9 +164,12 @@
 
     /* ===================== BACKGROUND ===================== */
     .bg{ position:fixed; inset:0; z-index:-3; background:
-            radial-gradient(ellipse 70% 50% at 50% -8%, rgba(37,99,235,.16), transparent 55%),
-            linear-gradient(180deg, var(--ocean-950) 0%, var(--ocean-900) 45%, var(--ocean-850) 100%); }
-    .glow{ position:fixed; inset:0; z-index:-2; pointer-events:none; opacity:.5; }
+            radial-gradient(ellipse 80% 55% at 50% -10%, rgba(34,211,238,.17), transparent 62%),
+            radial-gradient(ellipse 55% 42% at 88% 12%, rgba(37,99,235,.20), transparent 65%),
+            radial-gradient(ellipse 62% 48% at 8% 88%, rgba(6,182,212,.12), transparent 62%),
+            radial-gradient(ellipse 45% 35% at 70% 65%, rgba(59,130,246,.08), transparent 60%),
+            linear-gradient(168deg, #03060D 0%, var(--ocean-950) 22%, var(--ocean-900) 52%, var(--ocean-850) 78%, #0B1526 100%); }
+    .glow{ position:fixed; inset:0; z-index:-2; pointer-events:none; opacity:.62; }
     .glow span{ position:absolute; border-radius:50%; filter:blur(70px); }
     .glow .g1{ width:42vw; height:42vw; left:-8vw; top:-6vw; background:rgba(6,182,212,.16); animation:drift 22s var(--ease) infinite alternate; }
     .glow .g2{ width:38vw; height:38vw; right:-6vw; top:22vh; background:rgba(37,99,235,.16); animation:drift 26s var(--ease) infinite alternate-reverse; }
@@ -261,7 +264,7 @@
     .hero h1 span { color: var(--cyan-400); }
     .hero .lead{ color:var(--text-mid); font-size:1.05rem; max-width:33rem; }
     .hero-cta{ display:flex; gap:12px; flex-wrap:wrap; margin:30px 0 40px; }
-    .stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; max-width:34rem; }
+    .stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; max-width:27rem; }
     .stat{ background:var(--glass); border:1px solid var(--bd-1); border-radius:16px; padding:18px 14px; transition: border-color .3s; }
     .stat:hover{ border-color: rgba(34,211,238,.3); }
     .stat b{ font-size:1.9rem; font-weight:700; color:var(--text-hi); display:block; line-height:1; font-family: 'Space Grotesk', sans-serif; }
@@ -418,6 +421,35 @@
     .foot img{ height:34px; } .foot .c{ color:var(--text-low); font-size:13px; }
     .foot .fnav{ display:flex; gap:16px; flex-wrap:wrap; } .foot .fnav a{ color:var(--text-mid); font-size:13px; cursor:pointer; transition:color .25s; } .foot .fnav a:hover{ color:var(--cyan-300); }
 
+    /* ===================== POLISH — MODERN REFINEMENT ===================== */
+    #scroll-progress{ position:fixed; top:0; left:0; height:2.5px; width:0; z-index:130; background:var(--grad); border-radius:0 999px 999px 0; box-shadow:0 0 14px rgba(34,211,238,.65); }
+    ::-webkit-scrollbar{ width:10px; }
+    ::-webkit-scrollbar-track{ background:var(--ocean-950); }
+    ::-webkit-scrollbar-thumb{ background:linear-gradient(180deg,var(--royal-600),var(--cyan-500)); border-radius:999px; border:2px solid var(--ocean-950); }
+    ::-webkit-scrollbar-thumb:hover{ background:linear-gradient(180deg,var(--cyan-500),var(--cyan-300)); }
+    .stat b, .cbox b{ background:linear-gradient(180deg,var(--text-hi) 20%, rgba(103,232,249,.9)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .stat{ position:relative; overflow:hidden; transition:transform .35s var(--ease), border-color .3s; }
+    .stat::after{ content:''; position:absolute; inset:0; background:radial-gradient(circle at 85% 0%, rgba(34,211,238,.14), transparent 46%); opacity:0; transition:opacity .4s var(--ease); }
+    .stat:hover{ transform:translateY(-4px); border-color:rgba(34,211,238,.35); }
+    .stat:hover::after{ opacity:1; }
+    .btn-p{ position:relative; overflow:hidden; }
+    .btn-p::after{ content:''; position:absolute; top:0; left:-75%; width:45%; height:100%; background:linear-gradient(100deg, transparent, rgba(255,255,255,.4), transparent); transform:skewX(-20deg); transition:left .55s var(--ease); }
+    .btn-p:hover::after{ left:135%; }
+    .cat .ic{ transition:transform .4s var(--ease), box-shadow .4s var(--ease); }
+    .cat:hover .ic{ transform:rotate(-6deg) scale(1.06); box-shadow:0 10px 24px -12px rgba(34,211,238,.5); }
+    .crit{ transition:transform .3s var(--ease), border-color .3s; }
+    .crit:hover{ transform:translateY(-4px); }
+    .vrow{ transition:transform .3s var(--ease), border-color .3s; }
+    .vrow:hover{ transform:translateX(5px); }
+    .pod{ position:relative; overflow:hidden; }
+    .pod::before{ content:''; position:absolute; inset:0 0 auto 0; height:2px; background:var(--grad); opacity:.55; }
+    .pod.p1::before{ background:linear-gradient(90deg,var(--gold),transparent); opacity:.8; }
+    footer{ position:relative; }
+    footer::before{ content:''; position:absolute; top:-1px; left:50%; transform:translateX(-50%); width:min(460px,62%); height:1px; background:linear-gradient(90deg, transparent, rgba(34,211,238,.55), transparent); }
+    .foot img{ transition:filter .35s var(--ease); }
+    .foot img:hover{ filter:drop-shadow(0 0 12px rgba(34,211,238,.55)); }
+    @media (prefers-reduced-motion:reduce){ .btn-p::after{ display:none; } }
+
     /* ===================== RESPONSIVE ===================== */
     @media (max-width:960px){
         .hero{ grid-template-columns:1fr; gap:36px; } .hero-fig{ max-width:400px; }
@@ -438,6 +470,7 @@
     <div class="bg"></div>
     <div class="glow"><span class="g1"></span><span class="g2"></span></div>
     <div id="bubbles"></div>
+    <div id="scroll-progress"></div>
 
     {{-- INTRO CINEMATIC --}}
     <div id="intro">
@@ -486,7 +519,6 @@
                         <a class="btn btn-o" data-go="gallery"><i class="fas fa-images"></i> Lihat Galeri</a>
                     </div>
                     <div class="stats rv">
-                        <div class="stat"><b class="num" id="stat-peserta">{{ $stats['peserta'] ?? 0 }}</b><small>Peserta</small></div>
                         <div class="stat"><b class="num" id="stat-tank">{{ $stats['tank'] ?? 0 }}</b><small>Tank</small></div>
                         <div class="stat"><b class="num" id="stat-kategori">{{ $stats['kategori'] ?? 0 }}</b><small>Kategori</small></div>
                         <div class="stat"><b class="num" id="stat-juri">{{ $stats['juri'] ?? 0 }}</b><small>Juri</small></div>
@@ -538,8 +570,14 @@
                         <div class="mapbox lux-border"><iframe src="{{ $aboutMap }}" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade" title="Lokasi acara"></iframe></div>
                     @else
                         <div class="lux-border" style="padding:34px;display:grid;gap:18px">
-                            <div style="font-size:2.4rem;font-weight:700" class="grad-text num">{{ $stats['peserta'] ?? 0 }}+</div>
-                            <p style="color:var(--text-mid)">peserta terdaftar bersaing di panggung penjurian louhan paling bergengsi tahun ini.</p>
+                            <div style="display:flex;align-items:center;gap:14px">
+                                <div style="width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:none;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.28);color:var(--cyan-300);font-size:20px"><i class="fas fa-water"></i></div>
+                                <div>
+                                    <div style="font-weight:700;color:var(--text-hi);font-size:1.05rem">Panggung Penjurian Bergengsi</div>
+                                    <div style="font-size:10px;color:var(--text-low);letter-spacing:.16em;text-transform:uppercase;font-weight:700">Louhan Club Indonesia</div>
+                                </div>
+                            </div>
+                            <p style="color:var(--text-mid)">Standar penjurian internasional dengan skor realtime — transparan dari meja juri hingga papan peringkat.</p>
                             <div style="height:1px;background:var(--bd-1)"></div>
                             <div style="display:flex;gap:14px;align-items:center;color:var(--text-mid)"><i class="fas fa-location-dot" style="color:var(--cyan-400)"></i> Lokasi &amp; rundown lengkap di menu Jadwal.</div>
                         </div>
@@ -727,7 +765,7 @@
         function setStat(id,v){ var el=document.getElementById(id); if(el && v!=null) el.textContent = v; }
         function loadStats(){
             fetch('/api/landing/live-stats').then(function(r){ return r.json(); }).then(function(d){
-                setStat('stat-peserta', d.peserta); setStat('stat-tank', d.tank);
+                setStat('stat-tank', d.tank);
                 setStat('stat-kategori', d.kategori); setStat('stat-juri', d.juri);
             }).catch(function(){});
         }
@@ -828,5 +866,19 @@
 
     {{-- ═══ CHATBOT RAG — widget asisten (read-only) ═══ --}}
     @include('partials.chatbot-widget')
+    <script>
+    (function(){
+        'use strict';
+        var bar=document.getElementById('scroll-progress');
+        if(!bar) return;
+        function upd(){
+            var h=document.documentElement, max=h.scrollHeight-h.clientHeight;
+            bar.style.width=((max>0)?((h.scrollTop||(document.body?document.body.scrollTop:0))/max*100):0)+'%';
+        }
+        window.addEventListener('scroll',upd,{passive:true});
+        window.addEventListener('resize',upd);
+        upd();
+    })();
+    </script>
 </body>
 </html>
