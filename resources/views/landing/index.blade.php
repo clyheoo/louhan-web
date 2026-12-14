@@ -264,11 +264,7 @@
     .hero h1 span { color: var(--cyan-400); }
     .hero .lead{ color:var(--text-mid); font-size:1.05rem; max-width:33rem; }
     .hero-cta{ display:flex; gap:12px; flex-wrap:wrap; margin:30px 0 40px; }
-    .stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; max-width:27rem; }
-    .stat{ background:var(--glass); border:1px solid var(--bd-1); border-radius:16px; padding:18px 14px; transition: border-color .3s; }
     .stat:hover{ border-color: rgba(34,211,238,.3); }
-    .stat b{ font-size:1.9rem; font-weight:700; color:var(--text-hi); display:block; line-height:1; font-family: 'Space Grotesk', sans-serif; }
-    .stat small{ display:block; margin-top:7px; font-size:9.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--text-low); font-weight:700; }
     .hero-fig{ position:relative; }
     .hero-media{ position:relative; border-radius:24px; overflow:hidden; aspect-ratio:4/5; box-shadow:var(--shadow-soft); }
     .hero-media img,.hero-media video{ width:100%; height:100%; object-fit:cover; transform:scale(1.05); transition: transform 10s linear; }
@@ -280,7 +276,7 @@
     .prize b{ font-size:1.25rem; color:var(--gold); font-weight:700; font-family: 'Space Grotesk', sans-serif; }
     .badge-float{ position:absolute; top:-12px; right:-10px; z-index:2; background:var(--grad); color:#fff; font-size:11px; font-weight:700; letter-spacing:.06em; padding:7px 13px; border-radius:999px; box-shadow:0 12px 26px -12px rgba(6,182,212,.7); }
 
-    .highlights{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:64px; }
+    .highlights{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:22px; }
     .hl{ padding:22px; border-radius:16px; background:var(--glass); border:1px solid var(--bd-1); display:flex; gap:14px; align-items:flex-start; transition: transform .3s, border-color .3s; }
     .hl:hover { transform: translateY(-4px); border-color: rgba(34,211,238,.2); }
     .hl .ic{ width:40px; height:40px; border-radius:11px; flex:none; display:grid; place-items:center; background:rgba(34,211,238,.12); color:var(--cyan-400); border:1px solid rgba(34,211,238,.22); }
@@ -427,8 +423,7 @@
     ::-webkit-scrollbar-track{ background:var(--ocean-950); }
     ::-webkit-scrollbar-thumb{ background:linear-gradient(180deg,var(--royal-600),var(--cyan-500)); border-radius:999px; border:2px solid var(--ocean-950); }
     ::-webkit-scrollbar-thumb:hover{ background:linear-gradient(180deg,var(--cyan-500),var(--cyan-300)); }
-    .stat b, .cbox b{ background:linear-gradient(180deg,var(--text-hi) 20%, rgba(103,232,249,.9)); -webkit-background-clip:text; background-clip:text; color:transparent; }
-    .stat{ position:relative; overflow:hidden; transition:transform .35s var(--ease), border-color .3s; }
+    .cbox b{ background:linear-gradient(180deg,var(--text-hi) 20%, rgba(103,232,249,.9)); -webkit-background-clip:text; background-clip:text; color:transparent; }
     .stat::after{ content:''; position:absolute; inset:0; background:radial-gradient(circle at 85% 0%, rgba(34,211,238,.14), transparent 46%); opacity:0; transition:opacity .4s var(--ease); }
     .stat:hover{ transform:translateY(-4px); border-color:rgba(34,211,238,.35); }
     .stat:hover::after{ opacity:1; }
@@ -510,11 +505,6 @@
     .hero-scroll-hint{position:absolute;z-index:4;left:clamp(36px,6vw,78px);bottom:31px;display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.65);font-size:9px;font-weight:800;letter-spacing:.18em}
     .hero-scroll-hint i{color:var(--gold-light);animation:scrollNudge 1.8s ease-in-out infinite}
     @keyframes scrollNudge{0%,100%{transform:translateY(-2px)}50%{transform:translateY(4px)}}
-    .stats-strip{max-width:none;margin:18px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-    .stats-strip .stat{display:flex;align-items:center;gap:15px;padding:18px 22px;background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.018));border:1px solid rgba(255,255,255,.09);border-radius:16px}
-    .stats-strip .stat-icon{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:13px;background:rgba(217,173,91,.13);border:1px solid rgba(217,173,91,.25);color:var(--gold-light);font-size:18px}
-    .stats-strip .stat b{font-size:1.65rem}
-    .stats-strip .stat small{margin-top:3px;color:#aeb9c7}
     .highlights{margin-top:22px}
     .hl{background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.018));border-color:rgba(255,255,255,.08);border-radius:17px;padding:23px}
     .hl .ic,.vrow i,.crit i{color:var(--gold-light);background:rgba(217,173,91,.12);border-color:rgba(217,173,91,.2)}
@@ -537,8 +527,6 @@
         .hero-controls{right:20px;bottom:20px}
         .hero-scroll-hint{left:25px;bottom:31px;font-size:8px}
         .hero .prize{margin-top:22px}
-        .stats-strip{grid-template-columns:1fr;gap:10px}
-        .stats-strip .stat{padding:14px 17px}
     }
     @media(max-width:420px){
         .hero-banner,.hero-content{min-height:620px}
@@ -563,7 +551,7 @@
         .nav-cta i, .nav-cta .nav-cta-txt{ display:none; }
         .nav-cta .nav-cta-mini{ display:inline; }
     }
-    @media (max-width:600px){ .stats{ grid-template-columns:repeat(2,1fr); } .grid-g{ columns:1; } .rank-hide{ display:none; } .criteria{ grid-template-columns:1fr; } }
+    @media (max-width:600px){ .grid-g{ columns:1; } .rank-hide{ display:none; } .criteria{ grid-template-columns:1fr; } }
     @media (prefers-reduced-motion:reduce){ *{ animation-duration:.001ms !important; transition:none !important; } .rv,.gitem{ opacity:1; transform:none; } }
     </style>
     <script>try{if(sessionStorage.getItem('lci_intro_seen')==='1'){document.documentElement.classList.add('intro-seen');}}catch(e){}</script>
@@ -656,14 +644,7 @@
                 </div>
             </section>
 
-            <div class="stats stats-strip rv">
-                <div class="stat"><span class="stat-icon"><i class="fas fa-fish"></i></span><div><b class="num" id="stat-tank">{{ $stats['tank'] ?? 0 }}</b><small>Tank</small></div></div>
-                <div class="stat"><span class="stat-icon"><i class="fas fa-layer-group"></i></span><div><b class="num" id="stat-kategori">{{ $stats['kategori'] ?? 0 }}</b><small>Kategori</small></div></div>
-                <div class="stat"><span class="stat-icon"><i class="fas fa-gavel"></i></span><div><b class="num" id="stat-juri">{{ $stats['juri'] ?? 0 }}</b><small>Juri</small></div></div>
-            </div>
-
             <div class="highlights">
-                <div class="hl rv"><div class="ic"><i class="fas fa-certificate"></i></div><div><h4>Juri Bersertifikat</h4><p>Panel penilai berstandar internasional.</p></div></div>
                 <div class="hl rv"><div class="ic"><i class="fas fa-bolt"></i></div><div><h4>Skor Realtime</h4><p>Peringkat langsung dari meja juri.</p></div></div>
                 <div class="hl rv"><div class="ic"><i class="fas fa-shield-halved"></i></div><div><h4>Penilaian Transparan</h4><p>Rubrik terbuka &amp; konsisten tiap kelas.</p></div></div>
             </div>
@@ -876,16 +857,6 @@
             }
             tick(); setInterval(tick, 1000);
         }
-
-        /* ---- LIVE STATS ---- */
-        function setStat(id,v){ var el=document.getElementById(id); if(el && v!=null) el.textContent = v; }
-        function loadStats(){
-            fetch('/api/landing/live-stats').then(function(r){ return r.json(); }).then(function(d){
-                setStat('stat-tank', d.tank);
-                setStat('stat-kategori', d.kategori); setStat('stat-juri', d.juri);
-            }).catch(function(){});
-        }
-        loadStats(); setInterval(loadStats, 15000);
 
         /* ---- LIGHTBOX + HERO SLIDER ---- */
         var lb = document.getElementById('lb'), lbImg = document.getElementById('lb-img');

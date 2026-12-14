@@ -11,8 +11,8 @@
         *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
         :root{
             --ocean-950:#04070F; --ocean-900:#0B1220; --ocean-850:#0E1729; --ocean-800:#111E36; --ocean-700:#182947;
-            --royal-700:#1D4ED8; --royal-600:#2563EB;
-            --cyan-500:#06B6D4; --cyan-400:#22D3EE; --cyan-300:#67E8F9;
+            --royal-700:#9b7134; --royal-600:#c28c38;
+            --cyan-500:#d6a84b; --cyan-400:#e5bd72; --cyan-300:#f4d99f;
             --glass-1:rgba(255,255,255,.03); --glass-2:rgba(255,255,255,.05); --glass-3:rgba(255,255,255,.08);
             --bd-1:rgba(255,255,255,.06); --bd-2:rgba(255,255,255,.10);
             --text-hi:#F8FAFC; --text:#E2E8F0; --text-mid:#94A3B8; --text-low:#64748B;
@@ -106,6 +106,119 @@
         .faq-del:hover{ background:#EF4444; }
         .faq-add{ display:inline-flex; align-items:center; gap:8px; padding:10px 16px; border-radius:11px; border:1px dashed var(--bd-2); background:var(--glass-2); color:var(--cyan-300); font-size:13px; font-weight:700; cursor:pointer; }
         .faq-add:hover{ border-color:var(--cyan-400); }
+
+        /* =========================================================
+           LCI ADMIN — DARK AQUATIC / CHAMPAGNE GOLD
+           Lapisan visual saja: seluruh field dan kontrak backend
+           dipertahankan agar tetap kompatibel dengan controller.
+        ========================================================= */
+        :root{
+            --ocean-950:#050912; --ocean-900:#081321; --ocean-850:#0c1b2b;
+            --ocean-800:#112338; --ocean-700:#1a344b;
+            --royal-700:#9b7134; --royal-600:#c28c38;
+            --cyan-500:#d6a84b; --cyan-400:#e5bd72; --cyan-300:#f4d99f;
+            --glass-1:rgba(255,255,255,.025); --glass-2:rgba(255,255,255,.045); --glass-3:rgba(255,255,255,.075);
+            --bd-1:rgba(255,255,255,.075); --bd-2:rgba(255,255,255,.13);
+            --text-hi:#f7f4ed; --text:#e8e6df; --text-mid:#aab4c1; --text-low:#78879a;
+            --success:#34b88a; --danger:#e36b6b;
+        }
+        body{background:#07111e}
+        body::before{
+            background:
+              radial-gradient(ellipse 65% 42% at 50% -8%,rgba(39,83,111,.2),transparent 62%),
+              radial-gradient(ellipse 45% 38% at 100% 40%,rgba(214,168,75,.07),transparent 72%),
+              linear-gradient(180deg,#050b14 0%,#081321 55%,#0a1725 100%);
+        }
+        .sidebar{background:rgba(5,13,23,.92);border-right-color:rgba(214,168,75,.14)}
+        .sidebar-brand{border-bottom-color:rgba(214,168,75,.16)}
+        .sb-mark{background:linear-gradient(135deg,#e8c77f,#a8752e);color:#211708;box-shadow:0 8px 24px rgba(214,168,75,.18)}
+        .sb-brand-text p{color:#e5bd72}
+        .sidebar-item{border-radius:12px}
+        .sidebar-item.active{
+            background:linear-gradient(110deg,rgba(214,168,75,.16),rgba(214,168,75,.045));
+            border-color:rgba(214,168,75,.24);color:#fff;
+        }
+        .sidebar-item.active i{color:#f4d99f}
+        .sidebar-item:hover{background:rgba(255,255,255,.055)}
+        .topbar{background:rgba(5,13,23,.88);border-bottom-color:rgba(214,168,75,.14);padding:16px 28px}
+        .page-title-wrap h2{letter-spacing:-.025em}
+        .page-title-wrap h2 i{color:#e5bd72}
+        .content-wrap{max-width:1320px;padding:28px clamp(16px,3vw,38px)}
+        .glass-card{
+            background:linear-gradient(145deg,rgba(18,34,52,.92),rgba(9,20,33,.92));
+            border:1px solid rgba(255,255,255,.085);border-radius:19px;
+            box-shadow:0 24px 65px -35px rgba(0,0,0,.8);
+        }
+        .card-head{padding:18px 24px;border-bottom-color:rgba(255,255,255,.075)}
+        .card-head h3{font-size:14px;letter-spacing:.01em}
+        .card-head h3 .ti{background:rgba(214,168,75,.13);border-color:rgba(214,168,75,.24);color:#f0d49a}
+        .card-body{padding:24px}
+        .form-group{margin-bottom:21px}
+        .form-label{color:#c4cbd4;font-size:10px;letter-spacing:.12em}
+        .form-control{
+            background:rgba(3,9,17,.48);border-color:rgba(255,255,255,.12);
+            color:#f7f4ed;border-radius:11px;min-height:44px;
+        }
+        .form-control:focus{border-color:#d6a84b;box-shadow:0 0 0 3px rgba(214,168,75,.12)}
+        .form-control::placeholder,.media-input::placeholder{color:#718096}
+        select.form-control option{background:#101d2c;color:#f7f4ed}
+        .btn-primary{
+            background:linear-gradient(135deg,#f0d49a 0%,#d6a84b 52%,#b98232 100%);
+            color:#211708;box-shadow:0 8px 22px -9px rgba(214,168,75,.55);
+        }
+        .btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 26px -10px rgba(214,168,75,.65)}
+        .btn-primary:disabled{opacity:.7;cursor:wait;transform:none}
+        .btn-back{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.13);transition:.2s}
+        .btn-back:hover{border-color:rgba(214,168,75,.45);color:#f4d99f;transform:translateY(-1px)}
+        .media-upload-btn,.crit-add,.faq-add{
+            color:#f0d49a;border-color:rgba(214,168,75,.28);background:rgba(214,168,75,.055)
+        }
+        .media-upload-btn:hover,.crit-add:hover,.faq-add:hover{border-color:#d6a84b;background:rgba(214,168,75,.11)}
+        .media-card,.faq-row{background:rgba(3,10,18,.35);border-color:rgba(255,255,255,.11)}
+        .media-thumb{background-color:#0b1725}
+        .media-input,.crit-label,.faq-row .faq-q,.faq-row .faq-a{
+            background:rgba(3,9,17,.55);border-color:rgba(255,255,255,.12);color:#f7f4ed
+        }
+        .media-input:focus,.crit-label:focus,.faq-row .faq-q:focus,.faq-row .faq-a:focus{border-color:#d6a84b}
+        .crit-ic-btn{color:#f0d49a}
+        .crit-ic-pop{background:#102033;border-color:rgba(214,168,75,.2)}
+        .crit-ic-opt:hover{border-color:#d6a84b;color:#f4d99f}
+        .alert-success{background:rgba(52,184,138,.1);border-color:rgba(52,184,138,.28);color:#8ce0bd}
+        .lci-toast.ok{background:linear-gradient(135deg,#167653,#249d72)}
+        .lci-toast.err{background:linear-gradient(135deg,#a83232,#d64c4c)}
+        .page-section{animation:sectionEnter .32s ease both}
+        @keyframes sectionEnter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+        .sidebar-nav::-webkit-scrollbar{width:5px}
+        .sidebar-nav::-webkit-scrollbar-thumb{background:rgba(214,168,75,.25);border-radius:8px}
+        #toastWrap{right:22px;top:22px}
+        @media(max-width:900px){
+            .admin-shell{grid-template-columns:220px 1fr}
+            .content-wrap{padding:20px 16px}
+        }
+        @media(max-width:680px){
+            .admin-shell{grid-template-columns:1fr}
+            .sidebar{position:relative;top:auto;height:auto;border-right:0;border-bottom:1px solid rgba(214,168,75,.14)}
+            .sidebar-brand{padding:13px 16px}
+            .sidebar-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:10px}
+            .sb-section-label{grid-column:1/-1;padding:7px 8px 2px}
+            .sidebar-item{font-size:11px;padding:10px 9px}
+            .topbar{padding:13px 16px;gap:10px}
+            .page-title-wrap h2{font-size:15px}
+            .page-title-wrap p{font-size:10px}
+            .btn-back{padding:10px 12px;font-size:11px;white-space:nowrap}
+            .content-wrap{padding:16px 12px}
+            .card-head{padding:14px 15px;gap:10px;align-items:flex-start}
+            .card-head h3{font-size:12px}
+            .card-body{padding:16px}
+            .card-head .btn-primary{padding:10px 13px;font-size:11px;white-space:nowrap}
+            .crit-row{gap:7px}
+            .crit-ic-pop{width:250px;grid-template-columns:repeat(5,1fr)}
+            .media-grid{grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:10px}
+        }
+        @media(prefers-reduced-motion:reduce){
+            *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+        }
+
     </style>
 </head>
 <body>
@@ -181,16 +294,16 @@
                                 <input type="text" name="prize" class="form-control" value="{{ $contents['hero_prize'] ?? 'Rp 100.000.000' }}">
                             </div>
                             <div class="form-group">
-                                <label class="form-label">Tampilkan Overlay "Total Hadiah" di Foto?</label>
+                                <label class="form-label">Tampilkan informasi "Total Hadiah" pada Hero Banner?</label>
                                 <input type="hidden" name="show_prize" value="0">
                                 <label style="display:inline-flex;align-items:center;gap:10px;cursor:pointer;color:var(--text);font-weight:600;font-size:13px;">
                                     <input type="checkbox" name="show_prize" value="1" {{ ($contents['hero_show_prize'] ?? '1') !== '0' ? 'checked' : '' }} style="width:18px;height:18px;accent-color:var(--cyan-500);">
-                                    Ya, tampilkan teks Total Hadiah
+                                    Ya, tampilkan kartu Total Hadiah pada banner utama
                                 </label>
                             </div>
 
                             <div class="form-group">
-                                <label class="form-label">Foto Hero (bisa lebih dari 1 — otomatis bergeser/slideshow)</label>
+                                <label class="form-label">Foto Hero (carousel banner — bisa lebih dari 1 foto)</label>
                                 <div class="media-mgr" data-type="simple">
                                     <div class="media-drop">
                                         <button type="button" class="media-upload-btn"><i class="fas fa-cloud-arrow-up"></i> Upload Foto</button>
@@ -200,7 +313,7 @@
                                     <div class="media-grid"></div>
                                     <textarea name="images" class="media-store" hidden>{{ $contents['hero_images'] ?? '' }}</textarea>
                                 </div>
-                                <p style="font-size:11px;color:var(--text-low);margin-top:8px;">Jika hanya 1 foto, tampil sebagai gambar tunggal. Jika lebih dari 1, foto akan bergeser otomatis di landing page.</p>
+                                <p style="font-size:11px;color:var(--text-low);margin-top:8px;">Foto akan tampil sebagai banner utama. Jika lebih dari satu, landing page menampilkan carousel otomatis yang juga dapat digeser pengunjung. Urutan foto mengikuti urutan daftar di bawah.</p>
                             </div>
                         </div>
                     </form>
@@ -470,10 +583,29 @@
                 headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json', 'X-CSRF-TOKEN': token },
                 body: new FormData(form)
             })
-            .then(r => r.ok ? r.json() : Promise.reject(r))
-            .then(d => { showToast(d.message || 'Berhasil disimpan!', true); })
-            .catch(() => showToast('Gagal menyimpan. Coba lagi.', false))
-            .finally(() => { if(btn){ btn.disabled = false; btn.innerHTML = original; } });
+            .then(async function(response){
+                var contentType = response.headers.get('content-type') || '';
+                var payload = contentType.indexOf('application/json') !== -1
+                    ? await response.json()
+                    : { message: response.ok ? 'Pengaturan berhasil dikirim. Muat ulang halaman untuk memastikan perubahan.' : 'Server menolak penyimpanan. Periksa validasi atau log Laravel.' };
+                if(!response.ok) {
+                    var message = payload.message || 'Gagal menyimpan pengaturan.';
+                    if(payload.errors) {
+                        message += ' ' + Object.keys(payload.errors).map(function(key){ return payload.errors[key].join(', '); }).join(' ');
+                    }
+                    throw new Error(message);
+                }
+                return payload;
+            })
+            .then(function(data){
+                showToast(data.message || 'Pengaturan berhasil disimpan!', true);
+            })
+            .catch(function(error){
+                showToast(error.message || 'Gagal menyimpan. Periksa koneksi dan coba lagi.', false);
+            })
+            .finally(function(){
+                if(btn){ btn.disabled = false; btn.innerHTML = original; }
+            });
         });
     });
 

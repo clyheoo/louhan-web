@@ -12,14 +12,6 @@ class LandingPageController extends Controller
 {
     public function index()
     {
-        // Ambil statistik realtime dari database yang sudah ada
-        $stats = [
-            'peserta' => Peserta::count(),
-            'tank' => Ikan::whereNotNull('nomor_tank')->count(),
-            'kategori' => Ikan::distinct('kategori')->count('kategori'),
-            'juri' => User::where('role', 'juri')->count(),
-        ];
-
         // Ambil konten dinamis (bisa di cache nantinya)
         $contents = WebsiteContent::all()->keyBy(function($item) {
             return $item->section . '_' . $item->key;
@@ -27,7 +19,7 @@ class LandingPageController extends Controller
             return $item->value;
         });
 
-        return view('landing.index', compact('stats', 'contents'));
+        return view('landing.index', compact('contents'));
     }
 
     // API endpoint untuk Live Score & Ranking di Landing Page
