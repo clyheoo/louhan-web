@@ -450,6 +450,108 @@
     .foot img:hover{ filter:drop-shadow(0 0 12px rgba(34,211,238,.55)); }
     @media (prefers-reduced-motion:reduce){ .btn-p::after{ display:none; } }
 
+
+    /* ===================== LCI DARK AQUATIC REDESIGN ===================== */
+    :root{
+        --ocean-950:#050912; --ocean-900:#081321; --ocean-850:#0c1b2b;
+        --ocean-800:#112338; --ocean-700:#1a344b;
+        --gold:#d9ad5b; --gold-light:#f4d28c;
+        --cyan-500:#b98a3d; --cyan-400:#dfb766; --cyan-300:#f0d49a;
+        --grad:linear-gradient(135deg,#f1d18b,#c28c38);
+        --wrap:1240px;
+    }
+    body{background:#07111e;color:#edf2f7}
+    .bg{background:
+        radial-gradient(ellipse 70% 45% at 50% -10%,rgba(36,83,111,.22),transparent 65%),
+        radial-gradient(ellipse 50% 40% at 90% 40%,rgba(185,138,61,.08),transparent 70%),
+        linear-gradient(180deg,#050b14 0%,#081321 48%,#091522 100%)}
+    .glow .g1{background:rgba(31,91,120,.12)}
+    .glow .g2{background:rgba(191,143,67,.10)}
+    .eyebrow{color:var(--gold-light);letter-spacing:.16em}
+    .eyebrow::before{background:var(--grad)}
+    header.nav.scr{background:rgba(5,12,22,.88);border-color:rgba(217,173,91,.18)}
+    .brand img{filter:drop-shadow(0 5px 12px rgba(217,173,91,.18))}
+    .brand .bt span{color:var(--gold-light)}
+    .menu a.on{background:rgba(217,173,91,.13);box-shadow:inset 0 0 0 1px rgba(217,173,91,.24)}
+    .menu a:hover{background:rgba(255,255,255,.06)}
+    .btn-p{background:var(--grad);color:#211708;box-shadow:0 10px 26px -12px rgba(217,173,91,.55)}
+    .btn-p:hover{box-shadow:0 16px 34px -14px rgba(217,173,91,.65)}
+    .btn-o:hover{border-color:var(--gold);color:var(--gold-light)}
+    .hero{display:block;padding:24px 0 0}
+    .hero-banner{position:relative;min-height:clamp(470px,49vw,620px);border:1px solid rgba(217,173,91,.22);border-radius:25px;overflow:hidden;background:#07111e;isolation:isolate;box-shadow:0 28px 80px rgba(0,0,0,.38)}
+    .hero-media{position:absolute;inset:0;border:0!important;border-radius:0!important;aspect-ratio:auto;box-shadow:none;overflow:hidden;cursor:zoom-in}
+    .hero-media .hero-slider,.hero-media video,.hero-media .hero-fallback{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .hero-media .hero-slide{transform:scale(1.06) translateX(100%);opacity:0;filter:saturate(.9)}
+    .hero-media .hero-slide.active{transform:scale(1.02) translateX(0);opacity:1;transition:transform 1.2s cubic-bezier(.2,.7,.2,1),opacity 1.2s ease}
+    .hero-media .hero-slide.leaving{transform:scale(1.08) translateX(-7%);opacity:0;transition:transform 1.2s ease,opacity 1.2s ease}
+    .hero-media::after{display:none}
+    .hero-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(3,9,17,.94) 0%,rgba(3,9,17,.78) 37%,rgba(3,9,17,.18) 76%,rgba(3,9,17,.12) 100%),linear-gradient(0deg,rgba(3,9,17,.72),transparent 42%)}
+    .hero-content{position:relative;z-index:3;max-width:690px;padding:clamp(36px,6vw,78px);min-height:clamp(470px,49vw,620px);display:flex;align-items:flex-start;justify-content:center;flex-direction:column;pointer-events:none}
+    .hero-content>*{pointer-events:auto}
+    .hero-edition{display:inline-flex;align-items:center;gap:9px;margin-top:24px;color:#f0d49a;font-size:11px;font-weight:800;letter-spacing:.16em}
+    .hero-edition b{padding:5px 9px;border:1px solid rgba(217,173,91,.5);border-radius:7px;background:rgba(217,173,91,.12)}
+    .hero h1{font-size:clamp(2.45rem,5.2vw,4.65rem);line-height:1.02;letter-spacing:-.045em;margin:18px 0;color:#fff;text-wrap:balance;text-shadow:0 4px 25px rgba(0,0,0,.28)}
+    .hero h1 span{color:var(--gold-light)}
+    .hero .lead{font-size:clamp(.95rem,1.35vw,1.08rem);color:rgba(242,246,250,.82);max-width:34rem;line-height:1.8}
+    .hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 0}
+    .btn-gold{background:linear-gradient(135deg,#f4d795,#c18a38);color:#211708;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+    .btn-gold:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(0,0,0,.35)}
+    .btn-glass{background:rgba(8,18,30,.48);border:1px solid rgba(255,255,255,.38);color:#fff;backdrop-filter:blur(12px)}
+    .btn-glass:hover{background:rgba(217,173,91,.18);border-color:var(--gold-light);transform:translateY(-3px)}
+    .hero .prize{position:static;margin-top:28px;width:max-content;max-width:100%;background:rgba(5,13,23,.62);border-color:rgba(217,173,91,.3);backdrop-filter:blur(14px)}
+    .hero .prize .ic{background:var(--grad);color:#241907}
+    .hero .prize b{color:var(--gold-light)}
+    .hero-controls{position:absolute;z-index:5;right:30px;bottom:28px;display:flex;align-items:center;gap:13px}
+    .hero-arrow{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.35);background:rgba(4,12,22,.55);color:#fff;cursor:pointer;backdrop-filter:blur(8px);transition:.25s}
+    .hero-arrow:hover{background:var(--gold);border-color:var(--gold);color:#211708;transform:scale(1.06)}
+    .hero-dots{display:flex;align-items:center;gap:7px}
+    .hero-dot{width:7px;height:7px;border:0;border-radius:20px;background:rgba(255,255,255,.5);cursor:pointer;transition:width .3s,background .3s}
+    .hero-dot.active{width:24px;background:var(--gold-light)}
+    .hero-scroll-hint{position:absolute;z-index:4;left:clamp(36px,6vw,78px);bottom:31px;display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.65);font-size:9px;font-weight:800;letter-spacing:.18em}
+    .hero-scroll-hint i{color:var(--gold-light);animation:scrollNudge 1.8s ease-in-out infinite}
+    @keyframes scrollNudge{0%,100%{transform:translateY(-2px)}50%{transform:translateY(4px)}}
+    .stats-strip{max-width:none;margin:18px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .stats-strip .stat{display:flex;align-items:center;gap:15px;padding:18px 22px;background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.018));border:1px solid rgba(255,255,255,.09);border-radius:16px}
+    .stats-strip .stat-icon{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:13px;background:rgba(217,173,91,.13);border:1px solid rgba(217,173,91,.25);color:var(--gold-light);font-size:18px}
+    .stats-strip .stat b{font-size:1.65rem}
+    .stats-strip .stat small{margin-top:3px;color:#aeb9c7}
+    .highlights{margin-top:22px}
+    .hl{background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.018));border-color:rgba(255,255,255,.08);border-radius:17px;padding:23px}
+    .hl .ic,.vrow i,.crit i{color:var(--gold-light);background:rgba(217,173,91,.12);border-color:rgba(217,173,91,.2)}
+    .hl:hover{border-color:rgba(217,173,91,.3)}
+    .sec{padding-top:76px}
+    .phead h1,.phead h2{color:#fff}
+    .cat:hover,.crit:hover,.vrow:hover{border-color:rgba(217,173,91,.3)}
+    .cat::before{background:var(--grad)}
+    .sp:hover{border-color:var(--gold);color:var(--gold-light)}
+    .socials a:hover{color:var(--gold-light);border-color:var(--gold)}
+    .cta-band{background:linear-gradient(135deg,rgba(217,173,91,.13),rgba(22,54,76,.3));border-color:rgba(217,173,91,.22)}
+    #scroll-progress{background:linear-gradient(90deg,#b98232,#f5d996);box-shadow:0 0 14px rgba(217,173,91,.45)}
+    ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b98232,#f0d49a);border-color:#050912}
+    @media(max-width:760px){
+        .hero{padding-top:12px}
+        .hero-banner{min-height:590px;border-radius:19px}
+        .hero-content{min-height:590px;padding:35px 25px 100px;justify-content:center}
+        .hero-shade{background:linear-gradient(90deg,rgba(3,9,17,.88),rgba(3,9,17,.48)),linear-gradient(0deg,rgba(3,9,17,.82),transparent 65%)}
+        .hero h1{font-size:clamp(2.15rem,10vw,3.4rem)}
+        .hero-controls{right:20px;bottom:20px}
+        .hero-scroll-hint{left:25px;bottom:31px;font-size:8px}
+        .hero .prize{margin-top:22px}
+        .stats-strip{grid-template-columns:1fr;gap:10px}
+        .stats-strip .stat{padding:14px 17px}
+    }
+    @media(max-width:420px){
+        .hero-banner,.hero-content{min-height:620px}
+        .hero-content{padding-left:20px;padding-right:20px}
+        .hero-cta .btn{width:100%;justify-content:center}
+        .hero-scroll-hint{display:none}
+        .hero-controls{left:20px;right:auto}
+    }
+    @media(prefers-reduced-motion:reduce){
+        .hero-scroll-hint i{animation:none}
+        .hero-media .hero-slide{transition:none!important}
+    }
+
     /* ===================== RESPONSIVE ===================== */
     @media (max-width:960px){
         .hero{ grid-template-columns:1fr; gap:36px; } .hero-fig{ max-width:400px; }
@@ -509,41 +611,55 @@
     {{-- ================= BERANDA ( HERO ) ================= --}}
     <section class="page" id="page-beranda">
         <div class="wrap">
-            <div class="hero">
-                <div>
-                    <span class="eyebrow rv">{{ $heroEyebrow }}</span>
-                    <h1 class="rv">{!! nl2br(e($heroTitle)) !!}</h1>
-                    <p class="lead rv">{{ $heroSubtitle }}</p>
-                    <div class="hero-cta rv">
-                        <a class="btn btn-p" data-go="kategori"><i class="fas fa-layer-group"></i> Lihat Kategori</a>
-                        <a class="btn btn-o" data-go="gallery"><i class="fas fa-images"></i> Lihat Galeri</a>
-                    </div>
-                    <div class="stats rv">
-                        <div class="stat"><b class="num" id="stat-tank">{{ $stats['tank'] ?? 0 }}</b><small>Tank</small></div>
-                        <div class="stat"><b class="num" id="stat-kategori">{{ $stats['kategori'] ?? 0 }}</b><small>Kategori</small></div>
-                        <div class="stat"><b class="num" id="stat-juri">{{ $stats['juri'] ?? 0 }}</b><small>Juri</small></div>
-                    </div>
-                </div>
-                <div class="hero-fig rv">
-                    <span class="badge-float">2026</span>
-                    <div class="hero-media lux-border" @if($heroSlides->count()) data-zoom="{{ $heroZoom }}" data-hero-slider @endif>
+            {{-- HERO BANNER: slider lebar dengan teks di atas foto --}}
+            <section class="hero rv" aria-label="Sorotan kejuaraan">
+                <div class="hero-banner">
+                    <div class="hero-media" @if($heroSlides->count()) data-zoom="{{ $heroZoom }}" data-hero-slider @endif>
                         @if($heroSlides->count())
                             <div class="hero-slider">
                                 @foreach($heroSlides as $si => $img)
-                                    <img src="{{ $img }}" class="hero-slide @if($si === 0) active @endif" alt="Louhan championship" @if($si > 0) loading="lazy" @endif>
+                                    <img src="{{ $img }}" class="hero-slide @if($si === 0) active @endif" alt="Ikan louhan dan suasana kejuaraan" @if($si > 0) loading="lazy" @endif>
                                 @endforeach
                             </div>
                         @elseif($isVideo)
                             <video autoplay loop muted playsinline><source src="{{ $heroMedia }}" type="video/mp4"></video>
                         @else
-                            <img src="{{ $heroMedia }}" alt="Louhan championship">
+                            <img class="hero-fallback" src="{{ $heroMedia }}" alt="Ikan louhan dan suasana kejuaraan">
                         @endif
-                        <a class="btn btn-p join-btn" href="{{ $waLink }}" target="_blank" rel="noopener"><i class="fas fa-user-plus"></i> Daftar</a>
                     </div>
-                    @if($heroShowPrize)
-                    <div class="prize"><div class="ic"><i class="fas fa-trophy"></i></div><div><small>Total Hadiah</small><b class="num">{{ $heroPrize }}</b></div></div>
+                    <div class="hero-shade"></div>
+                    <div class="hero-content">
+                        <span class="eyebrow"><i class="fas fa-water"></i>{{ $heroEyebrow }}</span>
+                        <span class="hero-edition"><i class="fas fa-crown"></i> LOUHAN CLUB INDONESIA <b>2026</b></span>
+                        <h1>{!! nl2br(e($heroTitle)) !!}</h1>
+                        <p class="lead">{{ $heroSubtitle }}</p>
+                        <div class="hero-cta">
+                            <a class="btn btn-gold" data-go="kategori"><i class="fas fa-trophy"></i> Jelajahi Kategori</a>
+                            <a class="btn btn-glass" data-go="gallery"><i class="fas fa-images"></i> Lihat Galeri</a>
+                        </div>
+                        @if($heroShowPrize)
+                        <div class="prize"><div class="ic"><i class="fas fa-trophy"></i></div><div><small>Total Hadiah</small><b class="num">{{ $heroPrize }}</b></div></div>
+                        @endif
+                    </div>
+                    @if($heroSlides->count() > 1)
+                    <div class="hero-controls" aria-label="Kontrol banner">
+                        <button type="button" class="hero-arrow hero-prev" aria-label="Foto sebelumnya"><i class="fas fa-chevron-left"></i></button>
+                        <div class="hero-dots" aria-label="Pilih slide">
+                            @foreach($heroSlides as $si => $img)
+                                <button type="button" class="hero-dot @if($si === 0) active @endif" data-slide="{{ $si }}" aria-label="Tampilkan slide {{ $si + 1 }}"></button>
+                            @endforeach
+                        </div>
+                        <button type="button" class="hero-arrow hero-next" aria-label="Foto berikutnya"><i class="fas fa-chevron-right"></i></button>
+                    </div>
                     @endif
+                    <div class="hero-scroll-hint"><span>GULIR UNTUK MENJELAJAH</span><i class="fas fa-arrow-down"></i></div>
                 </div>
+            </section>
+
+            <div class="stats stats-strip rv">
+                <div class="stat"><span class="stat-icon"><i class="fas fa-fish"></i></span><div><b class="num" id="stat-tank">{{ $stats['tank'] ?? 0 }}</b><small>Tank</small></div></div>
+                <div class="stat"><span class="stat-icon"><i class="fas fa-layer-group"></i></span><div><b class="num" id="stat-kategori">{{ $stats['kategori'] ?? 0 }}</b><small>Kategori</small></div></div>
+                <div class="stat"><span class="stat-icon"><i class="fas fa-gavel"></i></span><div><b class="num" id="stat-juri">{{ $stats['juri'] ?? 0 }}</b><small>Juri</small></div></div>
             </div>
 
             <div class="highlights">
@@ -813,19 +929,48 @@
             });
         });
 
-        // Hero slider: geser ke kanan tiap 5 detik (berhenti saat lightbox dibuka)
-        if(heroSlides.length > 1 && !reduce){
-            var hsi = 0;
-            setInterval(function(){
-                if(lb.classList.contains('show')) return;
-                var prev = heroSlides[hsi];
-                hsi = (hsi + 1) % heroSlides.length;
-                var next = heroSlides[hsi];
+        // Hero slider: autoplay, dots, tombol panah, swipe, dan pause saat di-hover.
+        if(heroSlides.length > 1){
+            var hsi = 0, heroTimer = null;
+            var heroDots = Array.prototype.slice.call(document.querySelectorAll('.hero-dot'));
+            var heroBox = document.querySelector('.hero-banner');
+            function showHero(index){
+                var nextIndex = (index + heroSlides.length) % heroSlides.length;
+                var prev = heroSlides[hsi], next = heroSlides[nextIndex];
+                if(prev === next) return;
                 prev.classList.remove('active');
                 prev.classList.add('leaving');
+                next.classList.remove('leaving');
                 next.classList.add('active');
-                setTimeout(function(){ prev.classList.remove('leaving'); }, 1000);
-            }, 5000);
+                heroDots.forEach(function(dot,i){ dot.classList.toggle('active', i === nextIndex); });
+                hsi = nextIndex;
+                window.setTimeout(function(){ prev.classList.remove('leaving'); }, 1250);
+            }
+            function stopHero(){ if(heroTimer){ window.clearInterval(heroTimer); heroTimer=null; } }
+            function startHero(){
+                stopHero();
+                if(reduce || document.hidden) return;
+                heroTimer = window.setInterval(function(){
+                    if(!lb.classList.contains('show')) showHero(hsi + 1);
+                }, 6500);
+            }
+            var prevBtn = document.querySelector('.hero-prev');
+            var nextBtn = document.querySelector('.hero-next');
+            if(prevBtn) prevBtn.addEventListener('click',function(e){e.stopPropagation();showHero(hsi-1);startHero();});
+            if(nextBtn) nextBtn.addEventListener('click',function(e){e.stopPropagation();showHero(hsi+1);startHero();});
+            heroDots.forEach(function(dot){dot.addEventListener('click',function(e){e.stopPropagation();showHero(parseInt(dot.dataset.slide,10)||0);startHero();});});
+            if(heroBox){
+                heroBox.addEventListener('mouseenter',stopHero);
+                heroBox.addEventListener('mouseleave',startHero);
+                var touchStartX = 0;
+                heroBox.addEventListener('touchstart',function(e){touchStartX=e.changedTouches[0].screenX;},{passive:true});
+                heroBox.addEventListener('touchend',function(e){
+                    var dx=e.changedTouches[0].screenX-touchStartX;
+                    if(Math.abs(dx)>45){showHero(hsi+(dx<0?1:-1));startHero();}
+                },{passive:true});
+            }
+            document.addEventListener('visibilitychange',function(){if(document.hidden)stopHero();else startHero();});
+            startHero();
         }
 
         document.getElementById('lb-x').addEventListener('click', close);
