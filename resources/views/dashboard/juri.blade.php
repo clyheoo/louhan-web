@@ -2782,8 +2782,11 @@ function evalDefects(ts) {
 // ★ Tambahan: Cek apakah komponen dikunci berdasarkan kategori
 function isFieldLocked(kategori, fieldKey) {
     if (!kategori) return false;
-    if ((kategori === 'Freemarking' || kategori === 'Goldenbase') && fieldKey.startsWith('marking.')) return true;
-    if (kategori === 'Klasik' && fieldKey.startsWith('pearl.')) return true;
+    // ★ Normalisasi kategori: toleran huruf besar/kecil, spasi, underscore, tanda hubung
+    //   (mis. "Free Marking", "FREEMARKING", "free-marking" dianggap sama dengan "Freemarking")
+    var katNorm = String(kategori).toLowerCase().replace(/[\s_-]+/g, '');
+    if ((katNorm === 'freemarking' || katNorm === 'goldenbase') && fieldKey.startsWith('marking.')) return true;
+    if (katNorm === 'klasik' && fieldKey.startsWith('pearl.')) return true;
     return false;
 }
 

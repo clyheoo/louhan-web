@@ -249,7 +249,7 @@ class JuriController extends Controller
         // ★ Paksa nilai 0 untuk komponen yang terkunci berdasarkan kategori (Keamanan Backend)
         $katNorm   = strtolower(str_replace(' ', '', (string) $ikan->kategori));
         $noMarking = in_array($katNorm, ['freemarking', 'goldenbase']);
-        $noPearl   = $ikan->kategori === 'Klasik';
+        $noPearl   = $katNorm === 'klasik';
 
         if ($noMarking && isset($allScores['marking'])) {
             foreach ($allScores['marking'] as $k => $v) {
@@ -418,7 +418,7 @@ class JuriController extends Controller
         // ★ Paksa 0 untuk komponen terkunci per kategori (keamanan backend)
         $katNorm   = strtolower(str_replace(' ', '', (string) $ikan->kategori));
         $noMarking = in_array($katNorm, ['freemarking', 'goldenbase']);
-        $noPearl   = $ikan->kategori === 'Klasik';
+        $noPearl   = $katNorm === 'klasik';
         if ($noMarking && isset($allScores['marking'])) {
             foreach ($allScores['marking'] as $k => $v) { if ($k !== 'defect') $allScores['marking'][$k] = 0; }
         }
