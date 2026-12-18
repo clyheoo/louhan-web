@@ -3166,6 +3166,34 @@
 
                     <section class="user-page-section js-page-mvp" data-user-page-section="mvp">
 
+                        <!-- CARD: FILTER MVP & TEAM CHAMPION -->
+                        <div class="glass-card" id="mvpMenuFilterCard" style="padding:18px 22px 6px; margin-bottom:18px;">
+                            <div class="card-title" style="font-size:13px; margin-bottom:12px; padding:0 4px;">
+                                <span class="title-icon" style="width:28px;height:28px;"><i class="fas fa-filter" style="font-size:12px;"></i></span>
+                                Filter Ikan MVP &amp; Team Champion
+                            </div>
+                            <div class="fish-toolbar" style="padding:0 0 12px;">
+                                <div class="fish-search">
+                                    <i class="fas fa-magnifying-glass"></i>
+                                    <input type="text" id="mvpMenuSearchInput" placeholder="Cari nama, kategori, kelas, atau nomor tank...">
+                                </div>
+                                <select class="fish-filter" id="mvpMenuFilterKategori" aria-label="Filter kategori">
+                                    <option value="">Semua Kategori</option>
+                                    @foreach(\App\Helpers\Taxonomy::categoryNames() as $namaKat)<option value="{{ $namaKat }}">{{ $namaKat }}</option>@endforeach
+                                </select>
+
+                                <select class="fish-filter" id="mvpMenuFilterKelas" aria-label="Filter kelas">
+                                    <option value="">Semua Kelas</option>
+                                    @foreach(\App\Helpers\Taxonomy::classNames() as $namaKelas)<option value="{{ $namaKelas }}">Kelas {{ $namaKelas }}</option>@endforeach
+                                </select>
+
+                                <select class="fish-filter" id="mvpMenuFilterTank" aria-label="Filter nomor tank">
+                                    <option value="">Semua Tank</option>
+                                </select>
+                            </div>
+                            <div id="mvpMenuFilterInfo" style="display:none; padding:0 4px 12px; font-size:11.5px; font-weight:700; color:var(--cyan-300);"></div>
+                        </div>
+
                         <!-- CARD: MVP REGISTRATION -->
                         <div class="glass-card mvp-card" id="mvpCard">
                             <div class="card-header">
@@ -3273,7 +3301,7 @@
                                         <span>Klik ikon Team Champion pada ikan Anda di daftar ikan.</span>
                                     </div>
 
-                                    <button type="button" class="btn-submit-mvp" id="btnSubmitTeamChampion" onclick="confirmSubmitTeamChampion()">
+                                    <button type="button" class="btn-submit-mvp" id="btnSubmitTeamChampion" onclick="confirmSubmitTeamChampion()" style="display:none;">
                                         <i class="fas fa-paper-plane"></i>
                                         KIRIM TEAM CHAMPION
                                     </button>
@@ -4175,6 +4203,9 @@
                     rightDiv.insertBefore(wrap.firstChild, rightDiv.firstChild);
                 }
             });
+
+            // ★ Terapkan kembali filter menu MVP/TC setelah pemilih cepat dirender ulang
+            if (typeof applyMvpMenuFilter === 'function') applyMvpMenuFilter();
         }
 
         function updateTeamChampionUI(){
@@ -4210,9 +4241,12 @@
             if (submitBtn) {
                 var canSubmitTeamChampion = isTeamChampionOpen && !isTeamChampionSubmitted && count >= 1 && count <= maxTeamChampion;
 
+                // ★ Sama seperti tombol MVP: hanya MUNCUL saat ada ikan Team Champion yang dipilih
+                submitBtn.style.display = canSubmitTeamChampion ? 'flex' : 'none';
+
                 submitBtn.disabled = !canSubmitTeamChampion;
-                submitBtn.style.opacity = canSubmitTeamChampion ? '1' : '0.55';
-                submitBtn.style.cursor = canSubmitTeamChampion ? 'pointer' : 'not-allowed';
+                submitBtn.style.opacity = '1';
+                submitBtn.style.cursor = 'pointer';
 
                 submitBtn.innerHTML = isTeamChampionSubmitted
                     ? '<i class="fas fa-lock"></i> TEAM CHAMPION TERKIRIM'
@@ -4220,6 +4254,9 @@
             }
 
             if (submittedBadge) submittedBadge.style.display = isTeamChampionSubmitted ? 'block' : 'none';
+
+            // ★ Terapkan kembali filter menu MVP/TC setelah daftar Team Champion dirender ulang
+            if (typeof applyMvpMenuFilter === 'function') applyMvpMenuFilter();
         }
 
         function updateTeamChampionOpenState(){
@@ -5169,10 +5206,11 @@
                             id: ikan.id,
                             nama_peserta: ikan.nama_peserta,
                             kategori: formatKategoriKelas(ikan.kategori, ikan.kelas),
+                            kategori_asli: ikan.kategori ?? '',
+                            kelas: ikan.kelas ?? null,
                             nomor_tank: ikan.nomor_tank ?? '--',
                             is_team_champion: !!ikan.is_team_champion,
-                            is_mvp: !!ikan.is_mvp,
-                            mvp_batch: parseInt(ikan.mvp_batch, 10) || 0
+                            is_mvp: !!ikan.is_mvp
                         };
                     } else {
                         if (!currentIkans[ikan.id]) {
@@ -5180,6 +5218,8 @@
                                 id: ikan.id,
                                 nama_peserta: ikan.nama_peserta,
                                 kategori: '',
+                                kategori_asli: ikan.kategori ?? '',
+                                kelas: ikan.kelas ?? null,
                                 nomor_tank: '--',
                                 is_team_champion: false,
                                 is_mvp: false
@@ -5280,6 +5320,10 @@
 
         // ★ INIT LOCK UI SEGERA (tanpa tunggu polling)
         updateUndianLockUI(isUndianOpen);
+
+        // ★ INIT UI MVP & TEAM CHAMPION SEGERA (tanpa tunggu polling 3 detik)
+        updateTeamChampionOpenState();
+        updateMvpOpenState();
 
         setTimeout(function() {
             console.log('Starting polling...');
@@ -5664,64 +5708,155 @@
             if (st) st.addEventListener('change', applyFishFilter);
         })();
 
-        function updateTeamChampionUI(){
-            var selected = Object.values(currentIkans || {}).filter(function(i){
-                return i.is_team_champion;
+        /* ============================================================
+           ★ FILTER MENU MVP & TEAM CHAMPION
+           Menyaring ikan pada pemilih cepat & daftar pilihan berdasarkan
+           nama, kategori, kelas, dan nomor tank (meniru Daftar Ikan Saya).
+           ============================================================ */
+        function syncMvpMenuTankOptions(){
+            var tankSel = document.getElementById('mvpMenuFilterTank');
+            if (!tankSel) return;
+
+            var prev = tankSel.value;
+            var tanks = [];
+            Object.values(currentIkans || {}).forEach(function(i){
+                var t = (i && i.nomor_tank !== undefined && i.nomor_tank !== null) ? String(i.nomor_tank) : '';
+                if (t && t !== '--' && tanks.indexOf(t) === -1) tanks.push(t);
+            });
+            tanks.sort(function(a,b){
+                var na = parseInt(a,10) || 0, nb = parseInt(b,10) || 0;
+                return na !== nb ? na - nb : a.localeCompare(b);
             });
 
-            var count = selected.length;
-            var badge = document.getElementById('teamChampionCountBadge');
-            var fill = document.getElementById('teamChampionProgressFill');
-            var list = document.getElementById('teamChampionListContainer');
-            var empty = document.getElementById('teamChampionEmptyList');
-            var submitBtn = document.getElementById('btnSubmitTeamChampion');
+            var html = '<option value="">Semua Tank</option>';
+            tanks.forEach(function(t){
+                html += '<option value="' + escapeHtml(t) + '">Tank ' + escapeHtml(t) + '</option>';
+            });
+            tankSel.innerHTML = html;
 
-            if (badge) badge.textContent = count + '/' + maxTeamChampion + ' TC';
-            if (fill) fill.style.width = Math.min(100, (count / Math.max(1, maxTeamChampion)) * 100) + '%';
-
-            if (list) {
-                list.innerHTML = '';
-                selected.forEach(function(ikan){
-                    var row = document.createElement('div');
-                    row.className = 'mvp-list-item' + (isTeamChampionSubmitted ? ' locked' : '');
-                    row.innerHTML =
-                        '<span><i class="fas fa-fish"></i> ' + escapeHtml(ikan.nama_peserta || '-') + ' — ' + escapeHtml(ikan.kategori || '-') + '</span>' +
-                        (isTeamChampionSubmitted ? '' : '<button class="mvp-remove" onclick="toggleTeamChampionIkan(' + ikan.id + ')"><i class="fas fa-times"></i></button>');
-                    list.appendChild(row);
-                });
-            }
-
-            if (empty) empty.style.display = count > 0 ? 'none' : 'block';
-
-            if (submitBtn) {
-                var canSubmitTeamChampion =
-                    isTeamChampionOpen &&
-                    !isTeamChampionSubmitted &&
-                    count >= 1 &&
-                    count <= maxTeamChampion;
-
-                submitBtn.disabled = !canSubmitTeamChampion;
-                submitBtn.style.opacity = canSubmitTeamChampion ? '1' : '0.55';
-                submitBtn.style.cursor = canSubmitTeamChampion ? 'pointer' : 'not-allowed';
-
-                submitBtn.innerHTML = isTeamChampionSubmitted
-                    ? '<i class="fas fa-lock"></i> TEAM CHAMPION TERKIRIM'
-                    : '<i class="fas fa-paper-plane"></i> KIRIM TEAM CHAMPION (' + count + '/' + maxTeamChampion + ')';
-            }
-
-            var badgeSubmitted = document.getElementById('teamChampionSubmittedBadge');
-            if (badgeSubmitted) badgeSubmitted.style.display = isTeamChampionSubmitted ? 'block' : 'none';
+            if (prev && tanks.indexOf(prev) !== -1) tankSel.value = prev;
         }
 
-        function updateTeamChampionOpenState(){
-            var locked = document.getElementById('teamChampionLockedState');
-            var unlocked = document.getElementById('teamChampionUnlockedState');
+        // Cocokkan satu ikan (dari currentIkans) dengan filter
+        function mvpMenuIkanMatches(ikan, q, kat, kelas, tank){
+            if (!ikan) return false;
 
-            if (locked) locked.style.display = isTeamChampionOpen ? 'none' : 'block';
-            if (unlocked) unlocked.style.display = isTeamChampionOpen ? 'block' : 'none';
+            var nama    = String(ikan.nama_peserta || '').toLowerCase();
+            var katAsli = String(ikan.kategori_asli || '').toLowerCase();
+            var katForm = String(ikan.kategori || '').toLowerCase();
+            var kelasI  = String(ikan.kelas || '').toLowerCase();
+            var tankI   = String(ikan.nomor_tank === undefined || ikan.nomor_tank === null ? '--' : ikan.nomor_tank).toLowerCase();
 
-            updateTeamChampionUI();
+            var matchQ = !q || (nama + ' ' + katAsli + ' ' + katForm + ' ' + kelasI + ' tank ' + tankI).indexOf(q) !== -1;
+
+            var matchKat = !kat ||
+                katAsli === kat.toLowerCase() ||
+                (katAsli === '' && katForm.indexOf(kat.toLowerCase()) !== -1);
+
+            var matchKelas = !kelas ||
+                (kelas === '__no_kelas'
+                    ? kelasI === ''
+                    : kelasI === kelas.toLowerCase());
+
+            var matchTank = !tank || tankI === tank.toLowerCase();
+
+            return matchQ && matchKat && matchKelas && matchTank;
         }
+
+        // Cocokkan teks baris daftar (nama — kategori / kategori (Tank X))
+        function mvpMenuTextMatches(text, q, kat, kelas, tank){
+            var t = String(text || '').toLowerCase();
+
+            var matchQ = !q || t.indexOf(q) !== -1;
+            var matchKat = !kat || t.indexOf(kat.toLowerCase()) !== -1;
+
+            var matchKelas = !kelas ||
+                (kelas === '__no_kelas'
+                    ? !/kelas\s*[a-z0-9]/i.test(t)
+                    : t.indexOf('kelas ' + kelas.toLowerCase()) !== -1);
+
+            var matchTank = !tank || t.indexOf('tank ' + tank.toLowerCase()) !== -1;
+
+            return matchQ && matchKat && matchKelas && matchTank;
+        }
+
+        function applyMvpMenuFilter(){
+            var searchEl = document.getElementById('mvpMenuSearchInput');
+            var katEl    = document.getElementById('mvpMenuFilterKategori');
+            var kelasEl  = document.getElementById('mvpMenuFilterKelas');
+            var tankEl   = document.getElementById('mvpMenuFilterTank');
+            var infoEl   = document.getElementById('mvpMenuFilterInfo');
+            if (!searchEl && !katEl && !kelasEl && !tankEl) return;
+
+            syncMvpMenuTankOptions();
+
+            var q    = ((searchEl && searchEl.value) || '').toLowerCase().trim();
+            var kat  = (katEl && katEl.value) || '';
+            var kelas = (kelasEl && kelasEl.value) || '';
+            var tank = (tankEl && tankEl.value) || '';
+
+            var adaFilter = !!(q || kat || kelas || tank);
+            var shown = 0, total = 0;
+
+            // 1) Pemilih cepat MVP & Team Champion — cocokkan lewat data currentIkans
+            document.querySelectorAll('#mvpPickerGrid .mvp-picker-item, #tcPickerGrid .mvp-picker-item').forEach(function(el){
+                var id = (el.id || '').replace(/^(mvp|tc)-picker-item-/, '');
+                var ikan = currentIkans[id];
+
+                var match = ikan
+                    ? mvpMenuIkanMatches(ikan, q, kat, kelas, tank)
+                    : mvpMenuTextMatches(el.textContent, q, kat, kelas, tank);
+
+                total++;
+                if (match) shown++;
+                el.style.display = match ? '' : 'none';
+            });
+
+            // 2) Daftar pilihan MVP (gelombang terkirim & pilihan baru) + Team Champion
+            document.querySelectorAll('#mvpListContainer .mvp-list-item, #teamChampionListContainer .mvp-list-item').forEach(function(el){
+                var match = mvpMenuTextMatches(el.textContent, q, kat, kelas, tank);
+                total++;
+                if (match) shown++;
+                el.style.display = match ? '' : 'none';
+            });
+
+            // 3) Sembunyikan grup gelombang yang seluruh isinya tersaring
+            document.querySelectorAll('#mvpListContainer .mvp-batch-group').forEach(function(grp){
+                var items = grp.querySelectorAll('.mvp-list-item');
+                var adaTampil = false;
+                items.forEach(function(it){ if (it.style.display !== 'none') adaTampil = true; });
+                grp.style.display = (items.length === 0 || adaTampil) ? '' : 'none';
+            });
+
+            if (infoEl) {
+                if (adaFilter) {
+                    infoEl.style.display = 'block';
+                    infoEl.innerHTML = shown > 0
+                        ? '<i class="fas fa-filter"></i> Menampilkan ' + shown + ' dari ' + total + ' ikan'
+                        : '<i class="fas fa-circle-exclamation"></i> Tidak ada ikan yang cocok dengan filter';
+                } else {
+                    infoEl.style.display = 'none';
+                    infoEl.innerHTML = '';
+                }
+            }
+        }
+
+        (function initMvpMenuFilter(){
+            var s  = document.getElementById('mvpMenuSearchInput');
+            var k  = document.getElementById('mvpMenuFilterKategori');
+            var kl = document.getElementById('mvpMenuFilterKelas');
+            var t  = document.getElementById('mvpMenuFilterTank');
+
+            if (s)  s.addEventListener('input', applyMvpMenuFilter);
+            if (k)  k.addEventListener('change', applyMvpMenuFilter);
+            if (kl) kl.addEventListener('change', applyMvpMenuFilter);
+            if (t)  t.addEventListener('change', applyMvpMenuFilter);
+        })();
+
+        /* ★ FIX: versi LAMA updateTeamChampionUI & updateTeamChampionOpenState
+           yang duplikat di sini sudah DIHAPUS karena menimpa versi baru di atas
+           (di JavaScript, fungsi yang dideklarasikan TERAKHIR yang dipakai).
+           Versi baru kini aktif: tombol KIRIM hanya muncul saat ada ikan dipilih. */
 
         function normalizeApiJson(r){
             if (!r) {
