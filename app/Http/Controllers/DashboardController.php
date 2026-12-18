@@ -64,6 +64,21 @@ class DashboardController extends Controller
         return ($val === null) ? true : ($val === '1');
     }
 
+    /* ★ MVP GELOMBANG — cek kolom gelombang tersedia (aman bila migrasi belum jalan) */
+    private function mvpBatchReady(): bool
+    {
+        static $ready = null;
+        if ($ready === null) {
+            try {
+                $ready = \Schema::hasColumn('ikans', 'mvp_batch')
+                    && \Schema::hasColumn('pesertas', 'mvp_submit_count');
+            } catch (\Throwable $e) {
+                $ready = false;
+            }
+        }
+        return $ready;
+    }
+
     private function isResultsGloballyPublished(): bool
     {
         return DB::table('settings')
@@ -168,9 +183,29 @@ class DashboardController extends Controller
 
         $teamChampionCount = 0;
         $mvpCount = 0;
+        // ★ MVP GELOMBANG: pisahkan ikan MVP terkirim (mvp_batch >= 1)
+        //   dan pilihan baru (mvp_batch = 0) agar tampilan sesuai batas per gelombang.
+        $mvpBaruCount = 0;
+        $mvpSubmitCount = 0;
+        $mvpExtraQuota = 0;
 
         try { $teamChampionCount = $ikansSaya->where('is_team_champion', true)->count(); } catch (\Throwable $e) { $teamChampionCount = 0; }
-        try { $mvpCount = $ikansSaya->where('is_mvp', true)->count(); } catch (\Throwable $e) { $mvpCount = 0; }
+        try {
+            $mvpCount = $ikansSaya->where('is_mvp', true)->count();
+            $mvpBaruCount = $ikansSaya->where('is_mvp', true)->filter(function ($ik) {
+                return (int) ($ik->mvp_batch ?? 0) === 0;
+            })->count();
+        } catch (\Throwable $e) { $mvpCount = 0; }
+
+        try {
+            if ($pesertaSaya) {
+                $mvpSubmitCount = (int) ($pesertaSaya->mvp_submit_count ?? 0);
+                $mvpExtraQuota = (int) ($pesertaSaya->mvp_extra_quota ?? 0);
+            }
+        } catch (\Throwable $e) {
+            $mvpSubmitCount = 0;
+            $mvpExtraQuota = 0;
+        }
 
         $maxTeamChampion = $this->getRegistrationLimit('team_champion_registration_max', 35);
         $maxMvp = $this->getRegistrationLimit('mvp_registration_max', 15);
@@ -188,6 +223,9 @@ class DashboardController extends Controller
             'daftarTeam'   => $daftarTeam,
             'teamChampionCount' => $teamChampionCount,
             'mvpCount'          => $mvpCount,
+            'mvpBaruCount'      => $mvpBaruCount,
+            'mvpSubmitCount'    => $mvpSubmitCount,
+            'mvpExtraQuota'     => $mvpExtraQuota,
             'maxTeamChampion'   => $maxTeamChampion,
             'maxMvp'            => $maxMvp,
         ]);
@@ -1005,29 +1043,54 @@ class DashboardController extends Controller
             ], 404);
         }
 
-        if ($ikan->peserta->is_mvp_submitted) {
+        if (!$this->mvpBatchReady()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Data MVP sudah dikirim dan tidak dapat diubah.',
+                'message' => 'Sistem gelombang MVP belum siap (migrasi database belum dijalankan). Hubungi admin untuk menjalankan: php artisan migrate',
+            ], 503);
+        }
+
+        // ★ MVP GELOMBANG: ikan yang sudah terkirim di gelombang tertentu terkunci
+        $ikanBatch = (int) ($ikan->mvp_batch ?? 0);
+        if ($ikan->is_mvp && $ikanBatch >= 1) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Ikan ini sudah TERKIRIM di Gelombang MVP ' . $ikanBatch . ' dan tidak dapat diubah.',
             ], 403);
         }
 
+        $peserta = $ikan->peserta;
+        $maxMvp = $this->getRegistrationLimit('mvp_registration_max', 15);
+
+        // ★ Jumlah pilihan BARU yang belum dikirim (pending, mvp_batch = 0)
+        $pendingCount = Ikan::where('peserta_id', $ikan->peserta_id)
+            ->where('is_mvp', true)
+            ->where('mvp_batch', 0)
+            ->count();
+
         if (!$ikan->is_mvp) {
-            $maxMvp = $this->getRegistrationLimit('mvp_registration_max', 15);
+            // Toggle ON: butuh gelombang tersedia (kuota admin) ATAU masih ada
+            // pilihan pending yang belum dikirim untuk gelombang berjalan.
+            $roundsAvailable = ($pendingCount > 0)
+                || ((int) ($peserta->mvp_submit_count ?? 0) < 1 + (int) ($peserta->mvp_extra_quota ?? 0));
 
-            $mvpCount = Ikan::where('peserta_id', $ikan->peserta_id)
-                ->where('is_mvp', true)
-                ->count();
-
-            if ($mvpCount >= $maxMvp) {
+            if (!$roundsAvailable) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Batas maksimal ' . $maxMvp . ' ikan untuk MVP sudah tercapai.',
+                    'message' => 'Kuota pengiriman MVP sudah habis (' . (int) ($peserta->mvp_submit_count ?? 0) . ' gelombang terkirim). Minta panitia memberi akses gelombang MVP tambahan.',
+                ], 422);
+            }
+
+            if ($pendingCount >= $maxMvp) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Batas maksimal ' . $maxMvp . ' ikan MVP per gelombang sudah tercapai. Kirim gelombang ini terlebih dahulu atau minta akses gelombang baru ke panitia.',
                 ], 422);
             }
         }
 
         $ikan->is_mvp = !$ikan->is_mvp;
+        $ikan->mvp_batch = 0;
         $ikan->save();
 
         return response()->json([
@@ -1049,37 +1112,67 @@ class DashboardController extends Controller
         $peserta = Peserta::where('user_id', Auth::id())->first();
         if (!$peserta) return response()->json(['success' => false, 'message' => 'Profil peserta tidak ditemukan.'], 404);
 
-        if ($peserta->is_mvp_submitted) {
-            return response()->json(['success' => false, 'message' => 'Anda sudah mengirimkan data MVP sebelumnya.'], 400);
+        if (!$this->mvpBatchReady()) {
+            return response()->json(['success' => false, 'message' => 'Sistem gelombang MVP belum siap (migrasi database belum dijalankan). Hubungi admin: php artisan migrate'], 503);
+        }
+
+        // ★ MVP GELOMBANG: 1 gelombang awal + kuota tambahan dari admin
+        $allowedRounds = 1 + (int) ($peserta->mvp_extra_quota ?? 0);
+        $submitCount = (int) ($peserta->mvp_submit_count ?? 0);
+
+        if ($submitCount >= $allowedRounds) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Semua ' . $allowedRounds . ' gelombang MVP sudah terkirim. Minta panitia memberi akses gelombang tambahan untuk mengirim lagi.',
+            ], 403);
         }
 
         $maxMvp = $this->getRegistrationLimit('mvp_registration_max', 15);
 
-        $mvpCount = Ikan::where('peserta_id', $peserta->id)
+        // Hanya pilihan BARU (mvp_batch = 0) yang dikirim pada gelombang ini.
+        $pendingCount = Ikan::where('peserta_id', $peserta->id)
             ->where('is_mvp', true)
+            ->where('mvp_batch', 0)
             ->count();
 
-        if ($mvpCount === 0) {
+        if ($pendingCount === 0) {
             return response()->json([
                 'success' => false,
-                'message' => 'Belum ada ikan yang dipilih sebagai MVP.',
+                'message' => 'Belum ada ikan baru yang dipilih sebagai MVP untuk gelombang ini.',
             ], 422);
         }
 
-        if ($mvpCount > $maxMvp) {
+        if ($pendingCount > $maxMvp) {
             return response()->json([
                 'success' => false,
-                'message' => 'MVP maksimal ' . $maxMvp . ' ikan.',
+                'message' => 'MVP maksimal ' . $maxMvp . ' ikan per gelombang. Saat ini terpilih ' . $pendingCount . ' ikan.',
             ], 422);
         }
+
+        $batchNumber = $submitCount + 1;
+
+        // Kunci semua pilihan baru ke nomor gelombang berikutnya (query builder,
+        // tidak lewat Eloquent agar tidak terpengaruh $fillable).
+        \DB::table('ikans')
+            ->where('peserta_id', $peserta->id)
+            ->where('is_mvp', true)
+            ->where('mvp_batch', 0)
+            ->update(['mvp_batch' => $batchNumber]);
 
         $peserta->is_mvp_submitted = true;
+        $peserta->mvp_submit_count = $submitCount + 1;
         $peserta->save();
 
         // ★ AUTO-SYNC MVP
         try { app(\App\Services\SheetsSyncService::class)->syncMvp(); } catch (\Exception $e) { \Log::error('Auto-sync MVP gagal: ' . $e->getMessage()); }
 
-        return response()->json(['success' => true, 'message' => 'Data ikan MVP berhasil dikirim! Pilihan tidak dapat diubah lagi.']);
+        return response()->json([
+            'success' => true,
+            'batch' => $batchNumber,
+            'submit_count' => $submitCount + 1,
+            'allowed_rounds' => $allowedRounds,
+            'message' => 'Gelombang MVP ke-' . $batchNumber . ' berhasil dikirim (' . $pendingCount . ' ikan)! Pilihan terkunci dan tidak dapat diubah lagi.',
+        ]);
     }
 
     public function getMyIkans()
@@ -1139,6 +1232,8 @@ class DashboardController extends Controller
                 'nomor_tank' => $ikan->nomor_tank,
                 'is_team_champion' => (bool) ($ikan->is_team_champion ?? false),
                 'is_mvp' => (bool) ($ikan->is_mvp ?? false),
+                // ★ MVP GELOMBANG: nomor gelombang ikan (0 = pilihan baru belum terkirim)
+                'mvp_batch' => (int) ($ikan->mvp_batch ?? 0),
                 'has_foto' => ($ikan->fotos_count ?? 0) > 0,
                 'dibuat_oleh' => $ikan->dibuat_oleh ?? 'user',
             ];
@@ -1397,6 +1492,10 @@ class DashboardController extends Controller
             'mvp_open' => $mvpOpen,
             'mvp_submitted' => $mvpSubmitted,
             'max_mvp' => $maxMvp,
+
+            // ★ MVP GELOMBANG: status gelombang peserta
+            'mvp_submit_count' => $peserta ? (int) ($peserta->mvp_submit_count ?? 0) : 0,
+            'mvp_extra_quota' => $peserta ? (int) ($peserta->mvp_extra_quota ?? 0) : 0,
 
             'team_champion_open' => $teamChampionOpen,
             'team_champion_submitted' => $teamChampionSubmitted,

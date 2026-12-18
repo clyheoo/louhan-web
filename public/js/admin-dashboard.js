@@ -4951,12 +4951,15 @@ function loadMvpPeserta() {
             (function(d, idx) {
                 var safeName = esc(d.nama_peserta).replace(/'/g, "\\'");
                 var tr = document.createElement('tr');
+                var gelombangTxt = 'Gel. ' + (d.mvp_submit_count || 0) + '/' + (d.mvp_max_rounds || 1)
+                    + (d.jumlah_pending > 0 ? ' • ' + d.jumlah_pending + ' baru' : '');
                 tr.innerHTML =
                     '<td style="font-weight:600;color:var(--light);font-size:11px;">' + (idx + 1) + '</td>'
                     + '<td style="font-weight:700;"><i class="fas fa-city" style="color:#D8B4FE;margin-right:6px;font-size:11px;"></i>' + esc(d.detail_anggota) + '</td>'
-                    + '<td style="text-align:center;"><span class="role-badge role-grand"><i class="fas fa-users" style="margin-right:3px;font-size:9px;"></i>' + uniqueNames.length + ' Peserta</span></td>'
+                    + '<td style="text-align:center;"><span class="role-badge role-grand" title="Gelombang terkirim / total akses pengiriman"><i class="fas fa-layer-group" style="margin-right:3px;font-size:9px;"></i>' + gelombangTxt + '</span></td>'
                     + '<td style="text-align:center;"><span style="font-weight:800;color:#f59e0b;font-size:13px;">' + d.jumlah_mvp + '</span><span style="font-size:10px;color:var(--light);"> ikan</span></td>'
                     + '<td style="text-align:center;">'
+                        + '<button class="btn-xs" style="background:rgba(34,211,238,.15);border:1px solid rgba(34,211,238,.35);color:#67E8F9;margin-right:4px;" onclick="grantMvpExtraRound(' + d.peserta_id + ',\'' + safeName + '\')" title="Beri akses 1 gelombang pengiriman MVP tambahan untuk peserta ini"><i class="fas fa-plus"></i> Akses</button>'
                         + '<button class="btn-xs green" onclick="unlockMvpPeserta(' + d.peserta_id + ',\'' + safeName + '\')" title="Buka kunci agar peserta bisa ubah pilihan MVP"><i class="fas fa-lock-open"></i> Buka</button>'
                     + '</td>';
                 tb.appendChild(tr);
@@ -5001,6 +5004,39 @@ function unlockMvpPeserta(pesertaId, nama) {
     );
 }
 
+
+/* ★ MVP GELOMBANG — beri akses pengiriman MVP tambahan (1 gelombang per klik) */
+function grantMvpExtraRound(pesertaId, nama) {
+    openConfirmPopup(
+        'Beri Akses Gelombang MVP',
+        'Tambahkan <strong>1 gelombang pengiriman MVP</strong> untuk <strong>' + esc(nama) + '</strong>?<br><div style="text-align:left;margin-top:8px;padding:10px;background:var(--bg);border-radius:8px;font-size:11px;line-height:1.6;color:var(--muted);"><i class="fas fa-circle-info" style="color:var(--primary);"></i> Peserta dapat memilih ikan MVP baru (maks. sesuai Batas MVP/User) lalu mengirimnya sebagai gelombang baru — di luar gelombang yang sudah terkirim.</div>',
+        'Ya, Beri Akses',
+        function() {
+            var fd = new FormData();
+            fd.append('_token', getCsrf());
+            fd.append('peserta_id', pesertaId);
+            fd.append('mode', 'plus');
+
+            fetch('/api/admin/mvp-extra-round', {
+                method: 'POST',
+                headers: {'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json'},
+                body: fd
+            })
+            .then(function(r){ return r.json(); })
+            .then(function(d) {
+                if(d.success) {
+                    loadMvpPeserta();
+                    popupSuccess('Akses Ditambahkan', d.message || 'Peserta dapat mengirim gelombang MVP baru.');
+                } else {
+                    popupError('Gagal', d.message || 'Terjadi kesalahan.');
+                }
+            })
+            .catch(function() {
+                popupError('Kesalahan Jaringan', 'Gagal menghubungi server.');
+            });
+        }
+    );
+}
 
 // Override openModal buat MVP
 var origOpenModal = openModal;

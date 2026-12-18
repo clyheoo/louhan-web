@@ -2971,6 +2971,14 @@ public function getIkanFotos($id)
                     'detail_anggota'=> $p->detail_anggota ?? '-',
                     'email'         => $p->user->email ?? '-',
                     'jumlah_mvp'    => $p->ikans->where('is_mvp', true)->count(),
+
+                    // ★ MVP GELOMBANG: status gelombang & kuota tambahan
+                    'mvp_submit_count' => (int) ($p->mvp_submit_count ?? 0),
+                    'mvp_extra_quota'  => (int) ($p->mvp_extra_quota ?? 0),
+                    'mvp_max_rounds'   => 1 + (int) ($p->mvp_extra_quota ?? 0),
+                    'jumlah_pending'   => $p->ikans->where('is_mvp', true)->filter(function ($ik) {
+                        return (int) ($ik->mvp_batch ?? 0) === 0;
+                    })->count(),
                 ];
             });
 
@@ -2994,12 +3002,59 @@ public function getIkanFotos($id)
 
         // Buka kunci = set is_mvp_submitted menjadi false
         // Ikan yang sudah ditandai is_mvp tetap aman, user bisa tambah/hapus lalu kirim ulang
+        // ★ MVP GELOMBANG: semua pilihan MVP kembali jadi "pilihan baru" (mvp_batch = 0)
+        //   dan hitungan gelombang di-reset agar sesi pengiriman dimulai dari awal.
+        \DB::table('ikans')
+            ->where('peserta_id', $peserta->id)
+            ->where('is_mvp', true)
+            ->update(['mvp_batch' => 0]);
         $peserta->is_mvp_submitted = false;
+        $peserta->mvp_submit_count = 0;
         $peserta->save();
 
         return response()->json([
             'success' => true,
             'message' => 'Peserta "' . $peserta->nama_peserta . '" dapat kembali mendaftarkan ikan MVP.',
+        ]);
+    }
+
+    /* ★ MVP GELOMBANG — admin memberi akses pengiriman MVP tambahan per peserta.
+       mode=plus  : tambah 1 gelombang akses (di luar gelombang pertama).
+       mode=reset : kembalikan kuota tambahan menjadi 0. */
+    public function grantMvpExtraRound(Request $request)
+    {
+        $request->validate([
+            'peserta_id' => 'required|exists:pesertas,id',
+            'mode'       => 'required|in:plus,reset',
+        ]);
+
+        $peserta = \App\Models\Peserta::find($request->peserta_id);
+
+        if ($request->mode === 'reset') {
+            $peserta->mvp_extra_quota = 0;
+            $peserta->save();
+
+            return response()->json([
+                'success' => true,
+                'mode' => 'reset',
+                'mvp_submit_count' => (int) ($peserta->mvp_submit_count ?? 0),
+                'mvp_extra_quota' => 0,
+                'mvp_max_rounds' => 1,
+                'message' => 'Kuota gelombang MVP tambahan untuk ' . $peserta->nama_peserta . ' direset menjadi 0.',
+            ]);
+        }
+
+        $peserta->mvp_extra_quota = (int) ($peserta->mvp_extra_quota ?? 0) + 1;
+        $peserta->save();
+        $extra = (int) $peserta->mvp_extra_quota;
+
+        return response()->json([
+            'success' => true,
+            'mode' => 'plus',
+            'mvp_submit_count' => (int) ($peserta->mvp_submit_count ?? 0),
+            'mvp_extra_quota' => $extra,
+            'mvp_max_rounds' => 1 + $extra,
+            'message' => 'Akses gelombang MVP untuk ' . $peserta->nama_peserta . ' ditambah. Total akses pengiriman: ' . (1 + $extra) . ' gelombang (maksimal ' . $this->getRegistrationLimit('mvp_registration_max', 15) . ' ikan per gelombang).',
         ]);
     }
 

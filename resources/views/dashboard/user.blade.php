@@ -1360,6 +1360,20 @@
         .btn-submit-mvp:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -10px rgba(245,158,11,0.65), inset 0 1px 0 rgba(255,255,255,0.18); }
         .btn-submit-mvp:disabled { background: var(--glass-strong); color: var(--text-low); cursor: not-allowed; transform: none; box-shadow: none; }
 
+        /* ★ MVP GELOMBANG — grup gelombang & pemilih ikan cepat */
+        .mvp-batch-group { border: 1px solid rgba(245,158,11,.25); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; background: rgba(245,158,11,.04); }
+        .mvp-batch-group.is-locked { opacity: .92; }
+        .mvp-batch-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+        .mvp-batch-title { font-size: 11px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-300); display: flex; align-items: center; gap: 7px; }
+        .mvp-batch-sub { font-size: 10px; color: var(--text-mid); font-weight: 700; }
+        .mvp-picker { border: 1px dashed rgba(245,158,11,.35); border-radius: 14px; padding: 12px 14px; margin-top: 10px; background: rgba(255,255,255,.02); }
+        .mvp-picker-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+        .mvp-picker-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-height: 230px; overflow-y: auto; padding-right: 4px; }
+        .mvp-picker-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: linear-gradient(135deg, rgba(255,255,255,.04), rgba(255,255,255,.015)); border: 1px solid var(--bd-2); border-radius: 12px; padding: 9px 12px; min-height: 52px; transition: border-color .2s, background .2s; }
+        .mvp-picker-item:hover { border-color: rgba(34,211,238,.25); background: rgba(34,211,238,.05); }
+        .mvp-quota-note { display: none; align-items: flex-start; gap: 10px; margin-top: 10px; padding: 11px 13px; border-radius: 12px; background: rgba(245,158,11,.07); border: 1px solid rgba(245,158,11,.28); color: var(--gold-300); font-size: 11.5px; font-weight: 700; line-height: 1.55; }
+        .mvp-picker-empty { text-align: center; color: var(--text-low); font-size: 12px; padding: 18px 10px; grid-column: 1 / -1; }
+
         /* ====================================================
            MODALS
            ==================================================== */
@@ -2887,8 +2901,8 @@
                     <div class="stat-card is-gold">
                         <div class="stat-icon"><i class="fas fa-star"></i></div>
                         <div class="stat-label">MVP Terdaftar</div>
-                        <div class="stat-value">{{ $mvpCount }}<span class="stat-sub">/ {{ $maxMvp }}</span></div>
-                        <div class="stat-meta" id="heroMvpStatus"><i class="fas fa-crown"></i>Status MVP</div>
+                        <div class="stat-value">{{ $mvpCount }}<span class="stat-sub">ikan</span></div>
+                        <div class="stat-meta" id="heroMvpStatus"><i class="fas fa-crown"></i>Gelombang terkirim {{ $mvpSubmitCount ?? 0 }} • Akses {{ 1 + ($mvpExtraQuota ?? 0) }} gelombang</div>
                     </div>
                 </div>
 
@@ -3161,15 +3175,15 @@
                                         Pendaftaran MVP
                                     </h2>
                                     <p class="card-subtitle" id="mvpLimitText">
-                                        Pilih maksimal {{ $maxMvp }} ikan terbaik Anda untuk MVP. Pilihan MVP tidak harus dari Team Champion.
+                                        Pilih maksimal {{ $maxMvp }} ikan per gelombang MVP. Pilihan MVP tidak harus dari Team Champion. @if(($mvpSubmitCount ?? 0) > 0)Gelombang terkirim: {{ $mvpSubmitCount }} dari {{ 1 + ($mvpExtraQuota ?? 0) }} akses.@endif
                                     </p>
                                 </div>
-                                <div class="mvp-badge" id="mvpCountBadge">{{ $mvpCount }}/{{ $maxMvp }} MVP</div>
+                                <div class="mvp-badge" id="mvpCountBadge">{{ $mvpBaruCount ?? 0 }}/{{ $maxMvp }} MVP Baru</div>
                             </div>
 
                             <div class="card-body" id="mvpCardBody" style="padding-top:12px;">
                                 <div class="mvp-progress-bar" aria-hidden="true">
-                                    <div class="mvp-progress-fill" id="mvpProgressFill" style="width: {{ min(100, ($mvpCount / max(1, $maxMvp)) * 100) }}%"></div>
+                                    <div class="mvp-progress-fill" id="mvpProgressFill" style="width: {{ min(100, (($mvpBaruCount ?? 0) / max(1, $maxMvp)) * 100) }}%"></div>
                                 </div>
 
                                 <div id="mvpLockedState" class="mvp-locked-state">
@@ -3179,12 +3193,22 @@
                                 </div>
 
                                 <div id="mvpUnlockedState" style="display:none;">
-                                    <div id="mvpListContainer" style="max-height:240px; overflow-y:auto; margin-bottom:8px; padding-right:4px;"></div>
+                                    <!-- ★ Gelombang terkirim + pilihan baru dirender oleh JS di sini -->
+                                    <div id="mvpListContainer" style="margin-bottom:8px;"></div>
 
                                     <div id="mvpEmptyList">
                                         <div class="unlock-icon"><i class="fas fa-lock-open"></i></div>
                                         <strong style="color:var(--gold-300);">Pendaftaran MVP DIBUKA!</strong><br>
-                                        <span style="font-size:12px;">Klik <i class="fas fa-star" style="color:var(--gold-400);"></i> pada ikan Anda di kolom kanan.</span>
+                                        <span style="font-size:12px;">Klik <i class="fas fa-star" style="color:var(--gold-400);"></i> pada ikan di daftar cepat di bawah atau di Daftar Ikan Saya.</span>
+                                    </div>
+
+                                    <!-- ★ PEMILIH CEPAT: ikon & aksi identik dengan Daftar Ikan Saya -->
+                                    <div class="mvp-picker" id="mvpFastPicker" style="display:none;">
+                                        <div class="mvp-picker-head">
+                                            <span style="font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-300);"><i class="fas fa-list" style="margin-right:6px;"></i>Pilih Ikan MVP Langsung</span>
+                                            <span class="mvp-batch-sub">Klik ikon bintang untuk memilih / membatalkan</span>
+                                        </div>
+                                        <div class="mvp-picker-grid" id="mvpPickerGrid"></div>
                                     </div>
 
                                     <button class="btn-submit-mvp" id="btnSubmitMvp" onclick="confirmSubmitMvp()" style="display:none;">
@@ -3193,6 +3217,11 @@
 
                                     <div id="mvpSubmittedBadge">
                                         <i class="fas fa-circle-check"></i> Data MVP telah dikirim & terkunci permanen
+                                    </div>
+
+                                    <div id="mvpQuotaNote" class="mvp-quota-note">
+                                        <i class="fas fa-lock" style="margin-top:2px;"></i>
+                                        <span>Semua gelombang MVP sudah terkirim. Minta panitia memberi akses gelombang tambahan jika ingin mengirim pilihan MVP baru.</span>
                                     </div>
                                 </div>
                             </div>
@@ -3228,6 +3257,15 @@
 
                                 <div id="teamChampionUnlockedState" style="display:none;">
                                     <div id="teamChampionListContainer"></div>
+
+                                    <!-- ★ PEMILIH CEPAT Team Champion: ikon & aksi identik dengan Daftar Ikan Saya -->
+                                    <div class="mvp-picker" id="tcFastPicker" style="display:none;">
+                                        <div class="mvp-picker-head">
+                                            <span style="font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-300);"><i class="fas fa-list" style="margin-right:6px;"></i>Pilih Ikan Team Champion Langsung</span>
+                                            <span class="mvp-batch-sub">Klik ikon tim untuk memilih / membatalkan</span>
+                                        </div>
+                                        <div class="mvp-picker-grid" id="tcPickerGrid"></div>
+                                    </div>
 
                                     <div id="teamChampionEmptyList">
                                         <div class="unlock-icon"><i class="fas fa-lock-open"></i></div>
@@ -3934,6 +3972,10 @@
         let isMvpOpen = @json($mvpOpen);
         let currentMvpSubmitted = false;
 
+        // ★ MVP GELOMBANG — status gelombang per peserta (disinkronkan dari server)
+        let mvpSubmitCount = {{ (int) ($mvpSubmitCount ?? 0) }};
+        let mvpExtraQuota = {{ (int) ($mvpExtraQuota ?? 0) }};
+
         var isTeamChampionOpen = @json($teamChampionOpen);
         let isTeamChampionSubmitted = false;
         let maxTeamChampion = {{ $maxTeamChampion ?? 35 }};
@@ -4062,9 +4104,25 @@
             return isTeamChampionOpen && !isTeamChampionSubmitted && ikan;
         }
 
+        function hasPendingMvp(){
+            return Object.values(currentIkans || {}).some(function(i){
+                return i && i.is_mvp && (parseInt(i.mvp_batch, 10) || 0) === 0;
+            });
+        }
+
+        function mvpPendingCount(){
+            return Object.values(currentIkans || {}).filter(function(i){
+                return i && i.is_mvp && (parseInt(i.mvp_batch, 10) || 0) === 0;
+            }).length;
+        }
+
         function canShowMvpButton(ikan){
+            // ★ MVP GELOMBANG: tombol bintang tetap ada selama masih ada gelombang
+            //   yang bisa dikirim (gelombang awal / kuota tambahan dari admin).
+            var canNextRound = (mvpSubmitCount < 1 + mvpExtraQuota) || hasPendingMvp();
+
             return isMvpOpen
-                && !currentMvpSubmitted
+                && (!currentMvpSubmitted || canNextRound)
                 && ikan;
         }
 
@@ -4080,10 +4138,12 @@
         }
 
         function buildMvpButtonHtml(ikan){
+            // Ikan yang sudah terkirim di gelombang → bintang terkunci (nonaktif)
+            if (ikan && ikan.is_mvp && (parseInt(ikan.mvp_batch, 10) || 0) >= 1) {
+                return '<button class="btn-mvp-star active" disabled style="opacity:0.5;cursor:not-allowed;" title="MVP terkirim (Gelombang ' + (parseInt(ikan.mvp_batch, 10) || 1) + ')"><i class="fas fa-star"></i></button>';
+            }
+
             if (!canShowMvpButton(ikan)) {
-                if (currentMvpSubmitted && ikan && ikan.is_mvp) {
-                    return '<button class="btn-mvp-star active" disabled style="opacity:0.5;cursor:not-allowed;" title="MVP terkirim"><i class="fas fa-star"></i></button>';
-                }
                 return '';
             }
 
@@ -4091,6 +4151,9 @@
         }
 
         function renderFishActionButtons(){
+            renderMvpPickerGrid();
+            renderTcpickerGrid();
+
             Object.keys(currentIkans || {}).forEach(function(id){
                 var ikan = currentIkans[id];
                 if (!ikan) return;
@@ -4182,39 +4245,151 @@
             updateMvpUI();
         }
 
-        function updateMvpUI(){
-            var selected = Object.values(currentIkans || {}).filter(function(i){
+        function mvpSubmittedTotalCount(){
+            return Object.values(currentIkans || {}).filter(function(i){
                 return i && i.is_mvp;
-            });
+            }).length;
+        }
 
-            var count = selected.length;
+        function updateMvpUI(){
+            var pending = mvpPendingCount();
             var badge = document.getElementById('mvpCountBadge');
             var fill = document.getElementById('mvpProgressFill');
-            var list = document.getElementById('mvpListContainer');
             var empty = document.getElementById('mvpEmptyList');
             var btn = document.getElementById('btnSubmitMvp');
             var submittedBadge = document.getElementById('mvpSubmittedBadge');
+            var quotaNote = document.getElementById('mvpQuotaNote');
+            var submittedTotal = mvpSubmittedTotalCount();
 
-            if (badge) badge.textContent = count + '/' + maxMvp + ' MVP';
-            if (fill) fill.style.width = Math.min(100, (count / Math.max(1, maxMvp)) * 100) + '%';
+            var canNextRound = mvpSubmitCount < 1 + mvpExtraQuota;
 
-            if (list) {
-                list.innerHTML = '';
-                selected.forEach(function(ikan){
-                    var row = document.createElement('div');
-                    row.className = 'mvp-list-item' + (currentMvpSubmitted ? ' locked' : '');
-                    row.innerHTML =
-                        '<span><i class="fas fa-star" style="color:var(--gold-400);margin-right:6px;"></i>' + (ikan.kategori || '-') + ' (Tank ' + (ikan.nomor_tank || '--') + ')</span>' +
-                        (currentMvpSubmitted ? '' : '<button class="mvp-remove" onclick="toggleMvp(' + ikan.id + ')"><i class="fas fa-times"></i></button>');
-                    list.appendChild(row);
-                });
-            }
+            if (badge) badge.textContent = pending + '/' + maxMvp + ' MVP Baru' + (submittedTotal > 0 ? ' • Total ' + submittedTotal : '');
+            if (fill) fill.style.width = Math.min(100, (pending / Math.max(1, maxMvp)) * 100) + '%';
 
-            if (empty) empty.style.display = count > 0 ? 'none' : 'block';
-            if (btn) btn.style.display = count > 0 && !currentMvpSubmitted ? 'flex' : 'none';
-            if (submittedBadge) submittedBadge.style.display = currentMvpSubmitted ? 'block' : 'none';
+            renderMvpListBatches();
+
+            if (empty) empty.style.display = (pending === 0 && canNextRound) ? 'block' : 'none';
+            if (btn) btn.style.display = (pending > 0 && canNextRound) ? 'flex' : 'none';
+            if (submittedBadge) submittedBadge.style.display = (currentMvpSubmitted && pending === 0 && !canNextRound) ? 'block' : 'none';
+            if (quotaNote) quotaNote.style.display = (currentMvpSubmitted && !canNextRound) ? 'flex' : 'none';
 
             renderFishActionButtons();
+        }
+
+        /* ★ Render daftar MVP per gelombang: gelombang terkirim (terkunci) + pilihan baru */
+        function renderMvpListBatches(){
+            var list = document.getElementById('mvpListContainer');
+            if (!list) return;
+
+            var all = Object.values(currentIkans || {}).filter(function(i){ return i && i.is_mvp; });
+
+            var byBatch = {};
+            var pending = [];
+            all.forEach(function(ikan){
+                var b = parseInt(ikan.mvp_batch, 10) || 0;
+                if (b >= 1) {
+                    if (!byBatch[b]) byBatch[b] = [];
+                    byBatch[b].push(ikan);
+                } else {
+                    pending.push(ikan);
+                }
+            });
+
+            var html = '';
+            Object.keys(byBatch).map(Number).sort(function(a,b){ return a-b; }).forEach(function(b){
+                html += '<div class="mvp-batch-group is-locked">'
+                    + '<div class="mvp-batch-head">'
+                        + '<span class="mvp-batch-title"><i class="fas fa-lock"></i> Gelombang ' + b + ' — TERKIRIM</span>'
+                        + '<span class="mvp-batch-sub">' + byBatch[b].length + ' ikan terkunci</span>'
+                    + '</div>';
+                byBatch[b].forEach(function(ikan){
+                    html += '<div class="mvp-list-item locked">'
+                        + '<span><i class="fas fa-star" style="color:var(--gold-400);margin-right:6px;"></i>' + escapeHtml(ikan.kategori || '-') + ' (Tank ' + (ikan.nomor_tank || '--') + ')</span>'
+                        + '</div>';
+                });
+                html += '</div>';
+            });
+
+            if (pending.length > 0) {
+                html += '<div class="mvp-batch-group">'
+                    + '<div class="mvp-batch-head">'
+                        + '<span class="mvp-batch-title"><i class="fas fa-star" style="color:var(--gold-400);"></i> Pilihan Baru — Gelombang ' + (mvpSubmitCount + 1) + '</span>'
+                        + '<span class="mvp-batch-sub">' + pending.length + '/' + maxMvp + ' ikan • belum dikirim</span>'
+                    + '</div>';
+                pending.forEach(function(ikan){
+                    html += '<div class="mvp-list-item">'
+                        + '<span><i class="fas fa-star" style="color:var(--gold-400);margin-right:6px;"></i>' + escapeHtml(ikan.kategori || '-') + ' (Tank ' + (ikan.nomor_tank || '--') + ')</span>'
+                        + '<button class="mvp-remove" onclick="toggleMvp(' + ikan.id + ')" title="Batal pilih"><i class="fas fa-times"></i></button>'
+                        + '</div>';
+                });
+                html += '</div>';
+            }
+
+            list.innerHTML = html;
+        }
+
+        /* ★ PEMILIH CEPAT MVP — ikon & aksi identik dengan Daftar Ikan Saya.
+           Hanya tampil saat fitur aktif & pendaftaran dibuka + masih ada gelombang. */
+        function renderMvpPickerGrid(){
+            var grid = document.getElementById('mvpPickerGrid');
+            if (!grid) return;
+
+            var pickerOpen = isMvpOpen && ((mvpSubmitCount < 1 + mvpExtraQuota) || hasPendingMvp());
+            var wrap = document.getElementById('mvpFastPicker');
+            if (wrap) wrap.style.display = pickerOpen ? 'block' : 'none';
+            if (!pickerOpen) { grid.innerHTML = ''; return; }
+
+            fillPickerGrid(grid, 'mvp-picker-item-', 'mvp');
+        }
+
+        /* ★ PEMILIH CEPAT TEAM CHAMPION — hanya saat pendaftaran TC dibuka */
+        function renderTcpickerGrid(){
+            var grid = document.getElementById('tcPickerGrid');
+            if (!grid) return;
+
+            var pickerOpen = isTeamChampionOpen && !isTeamChampionSubmitted;
+            var wrap = document.getElementById('tcFastPicker');
+            if (wrap) wrap.style.display = pickerOpen ? 'block' : 'none';
+            if (!pickerOpen) { grid.innerHTML = ''; return; }
+
+            fillPickerGrid(grid, 'tc-picker-item-', 'tc');
+        }
+
+        function fillPickerGrid(grid, idPrefix, mode){
+            var items = Object.values(currentIkans || {}).filter(function(i){ return i && i.id; });
+
+            if (items.length === 0) {
+                grid.innerHTML = '<div class="mvp-picker-empty">Belum ada ikan terdaftar. Daftarkan ikan terlebih dahulu di menu Daftar Ikan.</div>';
+                return;
+            }
+
+            var html = '';
+            items.forEach(function(ikan){
+                html += '<div class="mvp-picker-item" id="' + idPrefix + ikan.id + '">'
+                    + '<div style="min-width:0;">'
+                        + '<div style="font-size:12px;font-weight:700;color:var(--text-hi);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(ikan.kategori || '-') + '</div>'
+                        + '<div style="font-size:10px;color:var(--text-mid);font-weight:700;letter-spacing:.06em;">TANK ' + (ikan.nomor_tank || '--') + '</div>'
+                    + '</div>'
+                    + '<div class="ikan-item-right" style="gap:6px;"></div>'
+                + '</div>';
+            });
+            grid.innerHTML = html;
+
+            // Tombol bintang/tim diisi dengan fungsi yang SAMA dengan Daftar Ikan Saya
+            Object.keys(currentIkans || {}).forEach(function(id){
+                var ikan = currentIkans[id];
+                if (!ikan) return;
+                var el = document.getElementById(idPrefix + id);
+                if (!el) return;
+                var rightDiv = el.querySelector('.ikan-item-right');
+                if (!rightDiv) return;
+                rightDiv.querySelectorAll('.btn-team-champion, .btn-mvp-star').forEach(function(btn){ btn.remove(); });
+                var wrapBtn = document.createElement('span');
+                wrapBtn.innerHTML = (mode === 'tc')
+                    ? buildTeamChampionButtonHtml(ikan)
+                    : buildMvpButtonHtml(ikan);
+                while (wrapBtn.firstChild) rightDiv.insertBefore(wrapBtn.firstChild, rightDiv.firstChild);
+            });
         }
 
         function renderComponentSubtotals(items, totalPoint){
@@ -4873,7 +5048,8 @@
             var mvpText = document.getElementById('mvpLimitText');
             if (mvpText) {
                 mvpText.textContent =
-                    'Pilih maksimal ' + maxMvp + ' ikan terbaik Anda untuk MVP. Pilihan MVP tidak harus dari Team Champion.';
+                    'Pilih maksimal ' + maxMvp + ' ikan per gelombang MVP. Pilihan MVP tidak harus dari Team Champion. '
+                    + 'Gelombang terkirim: ' + mvpSubmitCount + ' dari ' + (1 + mvpExtraQuota) + ' akses.';
             }
 
             var teamText = document.getElementById('teamChampionLimitText');
@@ -4922,6 +5098,10 @@
                 if (response.max_mvp) maxMvp = parseInt(response.max_mvp, 10) || maxMvp;
                 if (response.max_team_champion) maxTeamChampion = parseInt(response.max_team_champion, 10) || maxTeamChampion;
 
+                // ★ MVP GELOMBANG — sinkronkan status gelombang dari server
+                if (typeof response.mvp_submit_count === 'number') mvpSubmitCount = response.mvp_submit_count;
+                if (typeof response.mvp_extra_quota === 'number') mvpExtraQuota = response.mvp_extra_quota;
+
                 updateRegistrationLimitTexts();
 
                 isMvpOpen = mvpOpen;
@@ -4960,11 +5140,6 @@
                 data.forEach(ikan => {
                     if(ikan.is_mvp) {
                         mvpCount++;
-                        const removeBtn = currentMvpSubmitted ? '' : `<button class="mvp-remove" onclick="toggleMvp(${ikan.id}, document.querySelector('#ikan-item-${ikan.id} .btn-mvp-star'))"><i class="fas fa-xmark"></i></button>`;
-                        mvpListHtml += `<div class="mvp-list-item ${currentMvpSubmitted ? 'locked' : ''}">
-                            <span><i class="fas fa-star" style="color:var(--gold-400); margin-right:6px;"></i>${formatKategoriKelas(ikan.kategori, ikan.kelas)} (Tank ${ikan.nomor_tank ?? '--'})</span>
-                            ${removeBtn}
-                        </div>`;
                     }
 
                     let existingEl = document.getElementById(`ikan-item-${ikan.id}`);
@@ -4996,7 +5171,8 @@
                             kategori: formatKategoriKelas(ikan.kategori, ikan.kelas),
                             nomor_tank: ikan.nomor_tank ?? '--',
                             is_team_champion: !!ikan.is_team_champion,
-                            is_mvp: !!ikan.is_mvp
+                            is_mvp: !!ikan.is_mvp,
+                            mvp_batch: parseInt(ikan.mvp_batch, 10) || 0
                         };
                     } else {
                         if (!currentIkans[ikan.id]) {
@@ -5035,6 +5211,7 @@
                         currentIkans[ikan.id].nama_peserta = ikan.nama_peserta;
                         currentIkans[ikan.id].is_team_champion = !!ikan.is_team_champion;
                         currentIkans[ikan.id].is_mvp = !!ikan.is_mvp;
+                        currentIkans[ikan.id].mvp_batch = parseInt(ikan.mvp_batch, 10) || 0;
 
                         if (currentIkans[ikan.id].is_mvp !== ikan.is_mvp && isMvpOpen) {
                             let mvpBtn = existingEl.querySelector('.btn-mvp-star');
@@ -5072,17 +5249,9 @@
                     }
                 });
 
-                document.getElementById('mvpListContainer').innerHTML = mvpListHtml;
-                document.getElementById('mvpCountBadge').textContent = `${mvpCount}/${maxMvp} MVP`;
-                // Update progress bar
-                var progFill = document.getElementById('mvpProgressFill');
-                if (progFill) progFill.style.width = Math.min(100, (mvpCount / Math.max(1, maxMvp)) * 100) + '%';
-
-                if(isMvpOpen) {
-                    document.getElementById('mvpEmptyList').style.display = mvpCount > 0 ? 'none' : 'block';
-                    document.getElementById('btnSubmitMvp').style.display = mvpCount > 0 && !currentMvpSubmitted ? 'flex' : 'none';
-                    document.getElementById('mvpSubmittedBadge').style.display = currentMvpSubmitted ? 'block' : 'none';
-                }
+                // ★ MVP GELOMBANG — UI MVP (gelombang terkirim + pilihan baru + pemilih cepat)
+                //   dirender terpusat lewat updateMvpOpenState() → updateMvpUI()
+                updateMvpOpenState();
 
                 const banner = document.getElementById('resetBanner');
                 if (hasResetIkan && resetInfo && resetInfo.reason) {
@@ -5382,17 +5551,21 @@
         });
 
         function confirmSubmitMvp() {
-            var count = Object.values(currentIkans || {}).filter(function(i){
-                return i && i.is_mvp;
-            }).length;
+            // ★ Kirim hanya pilihan BARU (belum masuk gelombang terkirim)
+            var count = mvpPendingCount();
 
             if (count < 1) {
-                userPopupError('Belum Ada Ikan', 'Pilih minimal 1 ikan MVP sebelum mengirim.');
+                userPopupError('Belum Ada Ikan', 'Pilih minimal 1 ikan MVP baru sebelum mengirim.');
                 return;
             }
 
             if (count > maxMvp) {
-                userPopupError('Melebihi Batas', 'MVP maksimal ' + maxMvp + ' ikan. Saat ini terpilih ' + count + ' ikan.');
+                userPopupError('Melebihi Batas', 'MVP maksimal ' + maxMvp + ' ikan per gelombang. Saat ini terpilih ' + count + ' ikan.');
+                return;
+            }
+
+            if (mvpSubmitCount >= 1 + mvpExtraQuota) {
+                userPopupError('Kuota Habis', 'Semua gelombang MVP sudah terkirim. Minta panitia memberi akses gelombang tambahan.');
                 return;
             }
 
@@ -5416,8 +5589,9 @@
                     document.getElementById('modalConfirmMvp').classList.remove('show');
                     var modalTitle = document.getElementById('successModalTitle');
                     var modalDesc = document.getElementById('successModalDesc');
-                    if(modalTitle) modalTitle.textContent = 'Data MVP Terkirim!';
-                    if(modalDesc) modalDesc.innerHTML = 'Pilihan ikan MVP Anda berhasil dikirim dan sudah <b style="color:var(--gold-300);">TERKUNCI</b>. Data tidak dapat diubah lagi.';
+                    if(modalTitle) modalTitle.textContent = 'Gelombang MVP Terkirim!';
+                    if(modalDesc) modalDesc.innerHTML = (data.message || 'Pilihan ikan MVP berhasil dikirim') + ' <b style="color:var(--gold-300);">TERKUNCI</b>.'
+                        + ((1 + mvpExtraQuota) > mvpSubmitCount ? ' Masih ada sisa akses gelombang — Anda bisa memilih ikan MVP baru lagi.' : ' Minta panitia memberi akses gelombang tambahan untuk mengirim pilihan baru.');
                     document.getElementById('successModal').classList.add('show');
                     pollIkans();
                 } else {

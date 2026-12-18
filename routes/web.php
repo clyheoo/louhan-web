@@ -174,6 +174,8 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::post('/api/admin/toggle-team-champion-feature', [AdminDashboardController::class, 'toggleTeamChampionFeature']);
     Route::get('/api/admin/mvp-status', [AdminDashboardController::class, 'getMvpStatus']);
     Route::post('/api/admin/mvp-registration-max', [AdminDashboardController::class, 'setMvpRegistrationMax']);
+    // ★ MVP GELOMBANG — beri akses pengiriman MVP tambahan per peserta
+    Route::post('/api/admin/mvp-extra-round', [AdminDashboardController::class, 'grantMvpExtraRound']);
     Route::post('/api/admin/toggle-undian-registration', [AdminDashboardController::class, 'toggleUndianRegistration']);
     Route::get('/api/admin/undian-status', [AdminDashboardController::class, 'getUndianStatus']);
     Route::post('/api/admin/toggle-profil-lock', [AdminDashboardController::class, 'toggleProfilLock']);
