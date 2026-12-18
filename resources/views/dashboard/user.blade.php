@@ -1371,6 +1371,17 @@
         .mvp-picker-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-height: 230px; overflow-y: auto; padding-right: 4px; }
         .mvp-picker-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: linear-gradient(135deg, rgba(255,255,255,.04), rgba(255,255,255,.015)); border: 1px solid var(--bd-2); border-radius: 12px; padding: 9px 12px; min-height: 52px; transition: border-color .2s, background .2s; }
         .mvp-picker-item:hover { border-color: rgba(34,211,238,.25); background: rgba(34,211,238,.05); }
+        /* ★ Filter di dalam pemilih cepat MVP / Team Champion */
+        .picker-filter {
+            display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+            border-top: 1px dashed rgba(245,158,11,.25);
+            padding: 10px 0 0;
+            margin-bottom: 10px;
+        }
+        .picker-filter .fish-search { flex: 1; min-width: 150px; }
+        .picker-filter .fish-search input { padding: 8px 12px 8px 32px; font-size: 11.5px; }
+        .picker-filter .fish-search i { left: 10px; font-size: 11px; }
+        .picker-filter .fish-filter { font-size: 11px; padding: 7px 26px 7px 10px; background-position: right 10px center; }
         .mvp-quota-note { display: none; align-items: flex-start; gap: 10px; margin-top: 10px; padding: 11px 13px; border-radius: 12px; background: rgba(245,158,11,.07); border: 1px solid rgba(245,158,11,.28); color: var(--gold-300); font-size: 11.5px; font-weight: 700; line-height: 1.55; }
         .mvp-picker-empty { text-align: center; color: var(--text-low); font-size: 12px; padding: 18px 10px; grid-column: 1 / -1; }
 
@@ -3166,33 +3177,7 @@
 
                     <section class="user-page-section js-page-mvp" data-user-page-section="mvp">
 
-                        <!-- CARD: FILTER MVP & TEAM CHAMPION -->
-                        <div class="glass-card" id="mvpMenuFilterCard" style="padding:18px 22px 6px; margin-bottom:18px;">
-                            <div class="card-title" style="font-size:13px; margin-bottom:12px; padding:0 4px;">
-                                <span class="title-icon" style="width:28px;height:28px;"><i class="fas fa-filter" style="font-size:12px;"></i></span>
-                                Filter Ikan MVP &amp; Team Champion
-                            </div>
-                            <div class="fish-toolbar" style="padding:0 0 12px;">
-                                <div class="fish-search">
-                                    <i class="fas fa-magnifying-glass"></i>
-                                    <input type="text" id="mvpMenuSearchInput" placeholder="Cari nama, kategori, kelas, atau nomor tank...">
-                                </div>
-                                <select class="fish-filter" id="mvpMenuFilterKategori" aria-label="Filter kategori">
-                                    <option value="">Semua Kategori</option>
-                                    @foreach(\App\Helpers\Taxonomy::categoryNames() as $namaKat)<option value="{{ $namaKat }}">{{ $namaKat }}</option>@endforeach
-                                </select>
-
-                                <select class="fish-filter" id="mvpMenuFilterKelas" aria-label="Filter kelas">
-                                    <option value="">Semua Kelas</option>
-                                    @foreach(\App\Helpers\Taxonomy::classNames() as $namaKelas)<option value="{{ $namaKelas }}">Kelas {{ $namaKelas }}</option>@endforeach
-                                </select>
-
-                                <select class="fish-filter" id="mvpMenuFilterTank" aria-label="Filter nomor tank">
-                                    <option value="">Semua Tank</option>
-                                </select>
-                            </div>
-                            <div id="mvpMenuFilterInfo" style="display:none; padding:0 4px 12px; font-size:11.5px; font-weight:700; color:var(--cyan-300);"></div>
-                        </div>
+                        <!-- ★ Filter dipindah ke DALAM pemilih cepat masing-masing menu (MVP & Team Champion) -->
 
                         <!-- CARD: MVP REGISTRATION -->
                         <div class="glass-card mvp-card" id="mvpCard">
@@ -3236,6 +3221,27 @@
                                             <span style="font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-300);"><i class="fas fa-list" style="margin-right:6px;"></i>Pilih Ikan MVP Langsung</span>
                                             <span class="mvp-batch-sub">Klik ikon bintang untuk memilih / membatalkan</span>
                                         </div>
+
+                                        <!-- ★ FILTER MVP: satu kolom dengan pemilih cepat -->
+                                        <div class="picker-filter">
+                                            <div class="fish-search">
+                                                <i class="fas fa-magnifying-glass"></i>
+                                                <input type="text" id="mvpFilterSearch" placeholder="Cari nama, kategori, kelas, tank...">
+                                            </div>
+                                            <select class="fish-filter" id="mvpFilterKategori" aria-label="Filter kategori MVP">
+                                                <option value="">Semua Kategori</option>
+                                                @foreach(\App\Helpers\Taxonomy::categoryNames() as $namaKat)<option value="{{ $namaKat }}">{{ $namaKat }}</option>@endforeach
+                                            </select>
+                                            <select class="fish-filter" id="mvpFilterKelas" aria-label="Filter kelas MVP">
+                                                <option value="">Semua Kelas</option>
+                                                @foreach(\App\Helpers\Taxonomy::classNames() as $namaKelas)<option value="{{ $namaKelas }}">Kelas {{ $namaKelas }}</option>@endforeach
+                                            </select>
+                                            <select class="fish-filter" id="mvpFilterTank" aria-label="Filter tank MVP">
+                                                <option value="">Semua Tank</option>
+                                            </select>
+                                        </div>
+                                        <div id="mvpFilterInfo" style="display:none; padding:0 2px 8px; font-size:11px; font-weight:700; color:var(--cyan-300);"></div>
+
                                         <div class="mvp-picker-grid" id="mvpPickerGrid"></div>
                                     </div>
 
@@ -3292,6 +3298,27 @@
                                             <span style="font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-300);"><i class="fas fa-list" style="margin-right:6px;"></i>Pilih Ikan Team Champion Langsung</span>
                                             <span class="mvp-batch-sub">Klik ikon tim untuk memilih / membatalkan</span>
                                         </div>
+
+                                        <!-- ★ FILTER TEAM CHAMPION: satu kolom dengan pemilih cepat -->
+                                        <div class="picker-filter">
+                                            <div class="fish-search">
+                                                <i class="fas fa-magnifying-glass"></i>
+                                                <input type="text" id="tcFilterSearch" placeholder="Cari nama, kategori, kelas, tank...">
+                                            </div>
+                                            <select class="fish-filter" id="tcFilterKategori" aria-label="Filter kategori Team Champion">
+                                                <option value="">Semua Kategori</option>
+                                                @foreach(\App\Helpers\Taxonomy::categoryNames() as $namaKat)<option value="{{ $namaKat }}">{{ $namaKat }}</option>@endforeach
+                                            </select>
+                                            <select class="fish-filter" id="tcFilterKelas" aria-label="Filter kelas Team Champion">
+                                                <option value="">Semua Kelas</option>
+                                                @foreach(\App\Helpers\Taxonomy::classNames() as $namaKelas)<option value="{{ $namaKelas }}">Kelas {{ $namaKelas }}</option>@endforeach
+                                            </select>
+                                            <select class="fish-filter" id="tcFilterTank" aria-label="Filter tank Team Champion">
+                                                <option value="">Semua Tank</option>
+                                            </select>
+                                        </div>
+                                        <div id="tcFilterInfo" style="display:none; padding:0 2px 8px; font-size:11px; font-weight:700; color:var(--cyan-300);"></div>
+
                                         <div class="mvp-picker-grid" id="tcPickerGrid"></div>
                                     </div>
 
@@ -5696,16 +5723,194 @@
             });
         }
 
-        (function initFishFilter(){
-            var s = document.getElementById('fishSearchInput');
-            var k = document.getElementById('fishFilterKategori');
-            var kl = document.getElementById('fishFilterKelas');
-            var st = document.getElementById('fishFilterStatus');
+        /* ============================================================
+           ★ FILTER PER MENU — MVP & TEAM CHAMPION
+           Filter berada DI DALAM pemilih cepat masing-masing menu,
+           tepat di bawah "Klik ikon bintang/tim untuk memilih / membatalkan".
+           ============================================================ */
+        function pickerReadFilter(prefix){
+            var qEl  = document.getElementById(prefix + 'Search');
+            var kEl  = document.getElementById(prefix + 'Kategori');
+            var klEl = document.getElementById(prefix + 'Kelas');
+            var tEl  = document.getElementById(prefix + 'Tank');
 
-            if (s) s.addEventListener('input', applyFishFilter);
-            if (k) k.addEventListener('change', applyFishFilter);
-            if (kl) kl.addEventListener('change', applyFishFilter);
-            if (st) st.addEventListener('change', applyFishFilter);
+            return {
+                q:     ((qEl && qEl.value) || '').toLowerCase().trim(),
+                kat:   (kEl && kEl.value) || '',
+                kelas: (klEl && klEl.value) || '',
+                tank:  (tEl && tEl.value) || '',
+                els:   { q: qEl, k: kEl, kl: klEl, t: tEl }
+            };
+        }
+
+        function pickerSyncTankOptions(prefix){
+            var selEl = document.getElementById(prefix + 'Tank');
+            if (!selEl) return;
+
+            var prev = selEl.value;
+            var tanks = [];
+            Object.values(currentIkans || {}).forEach(function(i){
+                var t = (i && i.nomor_tank !== undefined && i.nomor_tank !== null) ? String(i.nomor_tank) : '';
+                if (t && t !== '--' && tanks.indexOf(t) === -1) tanks.push(t);
+            });
+            tanks.sort(function(a,b){
+                var na = parseInt(a,10) || 0, nb = parseInt(b,10) || 0;
+                return na !== nb ? na - nb : a.localeCompare(b);
+            });
+
+            var html = '<option value="">Semua Tank</option>';
+            tanks.forEach(function(t){
+                html += '<option value="' + escapeHtml(t) + '">Tank ' + escapeHtml(t) + '</option>';
+            });
+            selEl.innerHTML = html;
+
+            if (prev && tanks.indexOf(prev) !== -1) selEl.value = prev;
+        }
+
+        // Cocokkan satu ikan (dari currentIkans) dengan filter
+        function pickerIkanMatches(ikan, f){
+            if (!ikan) return false;
+
+            var nama    = String(ikan.nama_peserta || '').toLowerCase();
+            var katAsli = String(ikan.kategori_asli || '').toLowerCase();
+            var katForm = String(ikan.kategori || '').toLowerCase();
+            var kelasI  = String(ikan.kelas || '').toLowerCase();
+            var tankI   = String(ikan.nomor_tank === undefined || ikan.nomor_tank === null ? '--' : ikan.nomor_tank).toLowerCase();
+
+            var matchQ = !f.q || (nama + ' ' + katAsli + ' ' + katForm + ' ' + kelasI + ' tank ' + tankI).indexOf(f.q) !== -1;
+
+            var matchKat = !f.kat ||
+                katAsli === f.kat.toLowerCase() ||
+                (katAsli === '' && katForm.indexOf(f.kat.toLowerCase()) !== -1);
+
+            var matchKelas = !f.kelas ||
+                (f.kelas === '__no_kelas'
+                    ? kelasI === ''
+                    : kelasI === f.kelas.toLowerCase());
+
+            var matchTank = !f.tank || tankI === f.tank.toLowerCase();
+
+            return matchQ && matchKat && matchKelas && matchTank;
+        }
+
+        // Cocokkan teks baris daftar (nama — kategori / kategori (Tank X))
+        function pickerTextMatches(text, f){
+            var t = String(text || '').toLowerCase();
+
+            var matchQ = !f.q || t.indexOf(f.q) !== -1;
+            var matchKat = !f.kat || t.indexOf(f.kat.toLowerCase()) !== -1;
+
+            var matchKelas = !f.kelas ||
+                (f.kelas === '__no_kelas'
+                    ? !/kelas\s*[a-z0-9]/i.test(t)
+                    : t.indexOf('kelas ' + f.kelas.toLowerCase()) !== -1);
+
+            var matchTank = !f.tank || t.indexOf('tank ' + f.tank.toLowerCase()) !== -1;
+
+            return matchQ && matchKat && matchKelas && matchTank;
+        }
+
+        function pickerFilterInfo(infoId, adaFilter, shown, total){
+            var infoEl = document.getElementById(infoId);
+            if (!infoEl) return;
+
+            if (adaFilter) {
+                infoEl.style.display = 'block';
+                infoEl.innerHTML = shown > 0
+                    ? '<i class="fas fa-filter"></i> Menampilkan ' + shown + ' dari ' + total + ' ikan'
+                    : '<i class="fas fa-circle-exclamation"></i> Tidak ada ikan yang cocok dengan filter';
+            } else {
+                infoEl.style.display = 'none';
+                infoEl.innerHTML = '';
+            }
+        }
+
+        // ★ FILTER MENU MVP — pemilih cepat MVP + daftar gelombang MVP
+        function applyMvpPickerFilter(){
+            pickerSyncTankOptions('mvpFilter');
+            var f = pickerReadFilter('mvpFilter');
+            var adaFilter = !!(f.q || f.kat || f.kelas || f.tank);
+            var shown = 0, total = 0;
+
+            document.querySelectorAll('#mvpPickerGrid .mvp-picker-item').forEach(function(el){
+                var id = (el.id || '').replace(/^mvp-picker-item-/, '');
+                var ikan = currentIkans[id];
+
+                var match = ikan
+                    ? pickerIkanMatches(ikan, f)
+                    : pickerTextMatches(el.textContent, f);
+
+                total++;
+                if (match) shown++;
+                el.style.display = match ? '' : 'none';
+            });
+
+            document.querySelectorAll('#mvpListContainer .mvp-list-item').forEach(function(el){
+                var match = pickerTextMatches(el.textContent, f);
+                total++;
+                if (match) shown++;
+                el.style.display = match ? '' : 'none';
+            });
+
+            // Sembunyikan grup gelombang yang seluruh isinya tersaring
+            document.querySelectorAll('#mvpListContainer .mvp-batch-group').forEach(function(grp){
+                var items = grp.querySelectorAll('.mvp-list-item');
+                var adaTampil = false;
+                items.forEach(function(it){ if (it.style.display !== 'none') adaTampil = true; });
+                grp.style.display = (items.length === 0 || adaTampil) ? '' : 'none';
+            });
+
+            pickerFilterInfo('mvpFilterInfo', adaFilter, shown, total);
+        }
+
+        // ★ FILTER MENU TEAM CHAMPION — pemilih cepat TC + daftar pilihan TC
+        function applyTcPickerFilter(){
+            pickerSyncTankOptions('tcFilter');
+            var f = pickerReadFilter('tcFilter');
+            var adaFilter = !!(f.q || f.kat || f.kelas || f.tank);
+            var shown = 0, total = 0;
+
+            document.querySelectorAll('#tcPickerGrid .mvp-picker-item').forEach(function(el){
+                var id = (el.id || '').replace(/^tc-picker-item-/, '');
+                var ikan = currentIkans[id];
+
+                var match = ikan
+                    ? pickerIkanMatches(ikan, f)
+                    : pickerTextMatches(el.textContent, f);
+
+                total++;
+                if (match) shown++;
+                el.style.display = match ? '' : 'none';
+            });
+
+            document.querySelectorAll('#teamChampionListContainer .mvp-list-item').forEach(function(el){
+                var match = pickerTextMatches(el.textContent, f);
+                total++;
+                if (match) shown++;
+                el.style.display = match ? '' : 'none';
+            });
+
+            pickerFilterInfo('tcFilterInfo', adaFilter, shown, total);
+        }
+
+        // Wrapper: hook lama (renderFishActionButtons / updateTeamChampionUI) tetap bekerja
+        function applyMvpMenuFilter(){
+            applyMvpPickerFilter();
+            applyTcPickerFilter();
+        }
+
+        (function initPickerFilters(){
+            ['mvpFilter', 'tcFilter'].forEach(function(prefix){
+                var s  = document.getElementById(prefix + 'Search');
+                var k  = document.getElementById(prefix + 'Kategori');
+                var kl = document.getElementById(prefix + 'Kelas');
+                var t  = document.getElementById(prefix + 'Tank');
+
+                if (s)  s.addEventListener('input', applyMvpMenuFilter);
+                if (k)  k.addEventListener('change', applyMvpMenuFilter);
+                if (kl) kl.addEventListener('change', applyMvpMenuFilter);
+                if (t)  t.addEventListener('change', applyMvpMenuFilter);
+            });
         })();
 
         /* ============================================================
